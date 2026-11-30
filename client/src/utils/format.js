@@ -25,3 +25,15 @@ export function formatDateTime(value) {
 export function initials(user) {
   return `${user?.first_name?.[0] || ''}${user?.last_name?.[0] || ''}`.toUpperCase();
 }
+
+export function formatDuration(minutes) {
+  if (minutes == null) return '';
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (!h) return `${m} min`;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+export function formatNumber(value, decimals = 1) {
+  return Number(value).toLocaleString('sr-RS', { maximumFractionDigits: decimals });
+}

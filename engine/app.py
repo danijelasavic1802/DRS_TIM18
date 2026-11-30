@@ -15,7 +15,9 @@ from sqlalchemy.exc import OperationalError
 from config import db, jwt, ma
 from routes.admin import bp as admin_bp
 from routes.auth import bp as auth_bp
+from routes.comments import bp as comments_bp
 from routes.role_requests import bp as role_requests_bp
+from routes.trails import bp as trails_bp
 from routes.uploads import bp as uploads_bp
 from routes.users import bp as users_bp
 from routes.ws import sock
@@ -52,7 +54,7 @@ def create_app(settings=Settings):
     register_error_handlers(app)
 
     sock.init_app(app)
-    for blueprint in (auth_bp, users_bp, role_requests_bp, admin_bp, uploads_bp):
+    for blueprint in (auth_bp, users_bp, role_requests_bp, admin_bp, uploads_bp, trails_bp, comments_bp):
         app.register_blueprint(blueprint)
     os.makedirs(settings.UPLOAD_FOLDER, exist_ok=True)
 

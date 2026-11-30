@@ -29,6 +29,22 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('auth:expired', onExpired);
   }, []);
 
+  // Prijava/odjava u DRUGOM prozoru istog browsera menja zajednicki token u localStorage.
+  // Tada i ovaj prozor odmah prelazi na tog korisnika (ili se odjavljuje), umesto da
+  // neprimetno salje zahteve tudjim tokenom.
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key !== TOKEN_KEY) return;
+      if (!event.newValue) {
+        setUser(null);
+        return;
+      }
+      authApi.me().then(setUser).catch(() => setUser(null));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const login = useCallback(async (email, password) => {
     const data = await authApi.login(email, password);
     localStorage.setItem(TOKEN_KEY, data.access_token);

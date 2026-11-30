@@ -46,3 +46,21 @@ def role_request_rejected(first_name, reason):
         "<p>Pozdrav,<br>Tim platforme Planinarske staze</p>" % (escape(first_name), escape(reason))
     ))
     return subject, text, html
+
+
+def new_comment(author_first_name, commenter_name, trail_name, title, text):
+    subject = "Novi komentar na stazi „%s“" % trail_name
+    plain = (
+        "Zdravo %s,\n\n"
+        "Korisnik %s je ostavio komentar na vašoj stazi „%s“.\n\n"
+        "%s\n%s\n\n"
+        "Pozdrav,\nTim platforme Planinarske staze" % (author_first_name, commenter_name, trail_name, title, text)
+    )
+    html = _html_wrap(subject, (
+        "<p>Zdravo %s,</p><p>Korisnik <b>%s</b> je ostavio komentar na vašoj stazi <b>„%s“</b>.</p>"
+        "<div style=\"background:#f7f6f2;border-left:4px solid #4a8a5c;padding:10px 14px;border-radius:6px\">"
+        "<b>%s</b><p style=\"margin:6px 0 0;white-space:pre-wrap\">%s</p></div>"
+        "<p>Pozdrav,<br>Tim platforme Planinarske staze</p>"
+        % (escape(author_first_name), escape(commenter_name), escape(trail_name), escape(title), escape(text))
+    ))
+    return subject, plain, html

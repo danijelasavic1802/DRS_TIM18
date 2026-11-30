@@ -96,3 +96,61 @@ export function validateRejectReason(reason) {
   if (v.length > 500) return 'Razlog može imati najviše 500 karaktera.';
   return null;
 }
+
+const MOUNTAIN_RE = /^\p{L}+(?:[ '\-.]\p{L}+)*$/u;
+
+function checkNumber(value, min, max, integer = false) {
+  if (value === '' || value === null || value === undefined) return 'Polje je obavezno.';
+  const n = Number(String(value).replace(',', '.'));
+  if (Number.isNaN(n)) return 'Unesite ispravan broj.';
+  if (integer && !Number.isInteger(n)) return 'Unesite ceo broj.';
+  if (n < min || n > max) return `Vrednost mora biti između ${min} i ${max}.`;
+  return null;
+}
+
+/** Validacija forme za stazu (ista pravila kao engine/schemas/trail.py). */
+export function validateTrail(form, hasImage) {
+  const hours = Number(form.duration_hours || 0);
+  const minutes = Number(form.duration_minutes || 0);
+  const total = hours * 60 + minutes;
+  const gMin = Number(form.group_min);
+  const gMax = Number(form.group_max);
+  const name = form.name.trim();
+  const mountain = form.mountain_range.trim();
+  const steps = form.steps.map((s) => s.trim());
+
+  const errors = {
+    name: !name ? 'Polje je obavezno.' : checkLength(name, 3, 150),
+    mountain_range: !mountain ? 'Polje je obavezno.'
+      : checkLength(mountain, 2, 80) || (MOUNTAIN_RE.test(mountain) ? null : 'Dozvoljena su samo slova, razmak i crtica.'),
+    trail_type: form.trail_type ? null : 'Izaberite tip staze.',
+    length_km: checkNumber(form.length_km, 0.1, 500),
+    elevation_gain_m: checkNumber(form.elevation_gain_m, 0, 9000, true),
+    highest_point_m: checkNumber(form.highest_point_m, 1, 8849, true),
+    peak_latitude: checkNumber(form.peak_latitude, -90, 90),
+    peak_longitude: checkNumber(form.peak_longitude, -180, 180),
+    season: form.season ? null : 'Izaberite sezonu.',
+    start_time_of_day: form.start_time_of_day ? null : 'Izaberite doba dana.',
+    estimated_duration_min: (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || minutes < 0 || minutes > 59)
+      ? 'Unesite cele sate i minute (0–59).'
+      : total < 10 || total > 14 * 24 * 60 ? 'Trajanje mora biti između 10 minuta i 14 dana.' : null,
+    difficulty: form.difficulty ? null : 'Izaberite težinu.',
+    recommended_group_size: (!Number.isInteger(gMin) || !Number.isInteger(gMax) || gMin < 1 || gMax > 50 || gMin > gMax
+      || form.group_min === '' || form.group_max === '')
+      ? 'Unesite broj osoba od 1 do 50 (od – do).' : null,
+    equipment: !form.equipment.trim() ? 'Polje je obavezno.' : checkLength(form.equipment.trim(), 2, 2000),
+    steps: steps.length < 1 || steps.length > 30 ? 'Unesite od 1 do 30 deonica.'
+      : steps.some((s) => s.length < 3) ? 'Svaka deonica mora imati opis od bar 3 karaktera.'
+        : steps.some((s) => s.length > 1000) ? 'Opis deonice može imati najviše 1000 karaktera.' : null,
+    image: hasImage ? null : 'Slika staze je obavezna.',
+  };
+  return Object.fromEntries(Object.entries(errors).filter(([, msg]) => msg));
+}
+
+export function validateComment(form) {
+  const errors = {
+    title: !form.title.trim() ? 'Polje je obavezno.' : checkLength(form.title.trim(), 2, 120),
+    text: !form.text.trim() ? 'Polje je obavezno.' : checkLength(form.text.trim(), 2, 2000),
+  };
+  return Object.fromEntries(Object.entries(errors).filter(([, msg]) => msg));
+}

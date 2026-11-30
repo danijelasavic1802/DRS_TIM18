@@ -1,40 +1,46 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Avatar from '../components/Avatar';
+import { trailApi } from '../api/trailApi';
+import { TrailGrid } from '../components/TrailCard';
 import { useAuth } from '../context/AuthContext';
-import { GENDER_LABELS, ROLE_LABELS } from '../utils/constants';
-import { formatDate } from '../utils/format';
+import { ROLE_LABELS } from '../utils/constants';
 
 export default function HomePage() {
   const { user } = useAuth();
+  const [popular, setPopular] = useState(null);
+
+  useEffect(() => {
+    trailApi.popular().then(setPopular).catch(() => setPopular({ items: [], from_cache: false }));
+  }, []);
 
   return (
-    <div className="container">
+    <div className="container container--wide">
       <section className="hero">
         <h1>Zdravo, {user.first_name}! 👋</h1>
-        <p>Uspešno ste prijavljeni na platformu za razmenu planinarskih staza i uspona.</p>
+        <p>
+          Prijavljeni ste kao <strong>{ROLE_LABELS[user.role]}</strong>. Pronađite novu stazu,
+          ocenite pređene i podelite iskustva sa drugim planinarima.
+        </p>
         <div className="row-actions">
-          <Link to="/profile" className="btn btn--light">Moj profil</Link>
+          <Link to="/trails" className="btn btn--light">Sve staze</Link>
+          {user.role === 'AUTOR' && <Link to="/trails/new" className="btn btn--light">+ Objavi stazu</Link>}
+          {user.role === 'PLANINAR' && <Link to="/profile" className="btn btn--light">Postani autor</Link>}
           {user.role === 'ADMIN' && <Link to="/admin" className="btn btn--light">Administratorski panel</Link>}
         </div>
       </section>
 
-      <section className="card">
-        <div className="card__title-row">
-          <Avatar user={user} size={56} />
-          <h2>Vaš profil</h2>
-        </div>
-        <dl className="details">
-          <dt>Ime i prezime</dt><dd>{user.first_name} {user.last_name}</dd>
-          <dt>Email</dt><dd>{user.email}</dd>
-          <dt>Uloga</dt><dd><span className={`badge badge--${user.role.toLowerCase()}`}>{ROLE_LABELS[user.role]}</span></dd>
-          <dt>Datum rođenja</dt><dd>{formatDate(user.birth_date)}</dd>
-          <dt>Pol</dt><dd>{GENDER_LABELS[user.gender]}</dd>
-          <dt>Adresa</dt><dd>{user.street} {user.street_number}, {user.country}</dd>
-          <dt>Član od</dt><dd>{formatDate(user.created_at)}</dd>
-        </dl>
-      </section>
-
-      <p className="muted center">Planinarske staze, ocene, komentari i dnevnik prelazaka dolaze u sledećim etapama.</p>
+      <div className="page-title">
+        <h2>Najpopularnije staze</h2>
+        {popular && (
+          <span className={`cache-badge ${popular.from_cache ? 'cache-badge--hit' : ''}`}
+            title="Lista najpopularnijih staza se čuva u Redis kešu i briše čim se promeni ocena, staza ili omiljene.">
+            {popular.from_cache ? '⚡ iz Redis keša' : '🗄️ iz baze (sada upisano u keš)'}
+          </span>
+        )}
+      </div>
+      {!popular ? <div className="page-loading">Učitavanje...</div> : (
+        <TrailGrid trails={popular.items} emptyText="Još nema objavljenih staza." />
+      )}
     </div>
   );
 }

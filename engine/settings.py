@@ -62,6 +62,10 @@ class Settings:
     MAX_IMAGE_MB = _int_env("MAX_IMAGE_MB", 5)
     MAX_CONTENT_LENGTH = (MAX_IMAGE_MB + 1) * 1024 * 1024
 
+    # Kes (TTL u sekundama)
+    POPULAR_TRAILS_TTL = _int_env("POPULAR_TRAILS_TTL", 600)
+    POPULAR_TRAILS_LIMIT = _int_env("POPULAR_TRAILS_LIMIT", 6)
+
     # Flask server
     FLASK_HOST = os.getenv("FLASK_HOST", "0.0.0.0")
     FLASK_PORT = _int_env("FLASK_PORT", 5000)

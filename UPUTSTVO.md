@@ -135,6 +135,59 @@ Dva različita korisnika ne mogu biti prijavljena u istom prozoru, jer dele isti
 
 ---
 
+## F. Testiranje – Etapa 3 (staze, ocene, omiljene, komentari, keš)
+
+**Nove biblioteke:** nema. Posle zamene fajlova samo ponovo pokreni Engine i Client.
+
+Potrebna su dva korisnika: **autor** (npr. Ana, kojoj je u etapi 2 odobrena uloga autora) i neki **planinar**.
+Opet koristi običan prozor + **Incognito** prozor.
+
+### F.1 Objavljivanje staze (autor)
+1. Prijavi se kao autor → u meniju **Moje staze** → **+ Objavi stazu**.
+2. Klikni **Objavi stazu** na dnu prazne forme → crvene poruke ispod svih obaveznih polja.
+3. Popuni formu, npr.:
+   - Naziv: `Stara planina – uspon na Midžor sa Babinog zuba`, masiv: `Stara planina` (nudi predloge dok kucaš)
+   - Tip: *Uspon na vrh*, težina: *Zahtevna*, sezona: *Leto*, polazak: *Rano jutro*
+   - Dužina `12.5`, uspon `850`, najviša tačka `2169`, trajanje `5` h `30` min, grupa od `2` do `8`
+   - Koordinate vrha: `43.394722` i `22.6775` → link **Proveri tačku na mapi** otvara tu tačku na OpenStreetMap-u
+   - Deonice: dodaj 2–3 sa **+ Dodaj deonicu**, a strelicama ↑ ↓ menjaš redosled
+   - Oprema, nekoliko oznaka (Markirana staza, Izvor vode...) i **slika staze** (obavezna)
+4. **Objavi stazu** → otvara se stranica staze sa svim podacima.
+5. Autor vidi dugmad **Izmeni stazu** i **Obriši**, ali ne vidi ocenjivanje (svoju stazu ne može da oceni).
+6. **Izmeni stazu** → forma je popunjena postojećim podacima. Promeni npr. najvišu tačku → **Sačuvaj izmene**.
+
+### F.2 Drugi korisnik (Incognito)
+1. Prijavi se kao planinar → u meniju **nema** „Moje staze“ ni „Objavi stazu“.
+2. **Staze** → lista sa karticama. Probaj pretragu (kucaj „Midžor“) i filtere (masiv, težina, tip, sezona, sortiranje).
+3. Otvori stazu:
+   - **ocena:** klik na 4. zvezdicu → „Ocenili ste ovu stazu sa 4.“ Prosek gore se menja;
+   - **♡ Dodaj u omiljene** → staza se pojavljuje u meniju **Omiljene**;
+   - **komentar:** prazan → greške; zatim naslov, tekst i (opciono) slika → **Objavi komentar**.
+4. Otvori **http://localhost:8025** → autor staze je dobio mejl „Novi komentar na stazi …“, sa imenom komentatora, naslovom i tekstom.
+5. Ukucaj ručno adresu `localhost:5173/trails/1/edit` → planinar biva vraćen na početnu, jer stazu menja samo autor.
+
+### F.3 Redis keš najpopularnijih staza (za odbranu)
+1. Na **Početnoj** je lista „Najpopularnije staze“, a desno oznaka:
+   - **🗄️ iz baze (sada upisano u keš)** – podaci su pročitani iz MySQL-a i upisani u Redis
+   - **⚡ iz Redis keša** – posle **F5**, podaci stižu direktno iz Redis-a
+2. Pogledaj ključ i njegovo preostalo trajanje (TTL, 600 s = 10 min):
+   ```
+   docker exec -it drs_redis redis-cli TTL cache:trails:popular
+   ```
+3. **Invalidacija:** oceni neku stazu (ili je dodaj u omiljene, objavi novu ili obriši) pa se vrati na Početnu → opet piše **iz baze**, jer je keš obrisan čim su se podaci promenili.
+   Isto vidiš i ovde (posle promene ključ ne postoji → `(integer) -2`):
+   ```
+   docker exec -it drs_redis redis-cli TTL cache:trails:popular
+   ```
+
+### F.4 Brisanje staze (autor)
+Na stranici svoje staze → **Obriši** → potvrdi. Staza nestaje iz liste zajedno sa ocenama, komentarima i slikama.
+
+### F.5 Prijava u dva obična prozora
+Ako se u dva **obična** prozora istog browsera prijaviš kao dva različita korisnika, prvi prozor sada **automatski prelazi** na novog korisnika (token je zajednički). Za rad sa dva korisnika i dalje koristi **Incognito**.
+
+---
+
 ## Česti problemi
 
 | Problem | Rešenje |

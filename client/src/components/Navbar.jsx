@@ -21,6 +21,9 @@ export default function Navbar() {
         {user ? (
           <>
             <NavLink to="/" end>Početna</NavLink>
+            <NavLink to="/trails">Staze</NavLink>
+            <NavLink to="/favorites">Omiljene</NavLink>
+            {user.role === 'AUTOR' && <NavLink to="/my-trails">Moje staze</NavLink>}
             {user.role === 'ADMIN' && <NavLink to="/admin">Admin panel</NavLink>}
             <NavLink to="/profile" className="navbar__user" title="Moj profil">
               <span className="avatar-wrap">

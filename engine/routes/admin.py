@@ -6,7 +6,7 @@ from config import db
 from model import Notification, RoleRequest, RoleRequestSchema, User, UserBasicSchema
 from model.enums import NotificationType, Role, RoleRequestStatus, utc_now
 from schemas.role_request import RejectRequestSchema
-from services import email_templates, image_service, realtime
+from services import cache_service, email_templates, image_service, realtime
 from services.email_service import send_email_async
 from utils.decorators import role_required
 
@@ -31,10 +31,16 @@ def delete_user(user_id):
     if user.role == Role.ADMIN:
         return jsonify({"message": "Nalog administratora nije moguće obrisati."}), 400
 
-    image_path = user.profile_image
+    # Brisu se i sve slike korisnika (profilna, staze, komentari, prelasci)
+    images = [user.profile_image] + [t.image for t in user.trails] + [c.image for c in user.comments] \
+        + [h.image for h in user.hike_logs]
+    for trail in user.trails:
+        images += [c.image for c in trail.comments] + [h.image for h in trail.hike_logs]
     db.session.delete(user)
     db.session.commit()
-    image_service.delete_image(image_path)
+    for path in images:
+        image_service.delete_image(path)
+    cache_service.invalidate_trail_lists()
 
     # Ako je korisnik trenutno prijavljen, odmah ga odjavljujemo
     realtime.publish("account_deleted", {"message": "Vaš nalog je obrisao administrator."}, user_ids=[user_id])
