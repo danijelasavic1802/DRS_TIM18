@@ -37,3 +37,10 @@ export function formatDuration(minutes) {
 export function formatNumber(value, decimals = 1) {
   return Number(value).toLocaleString('sr-RS', { maximumFractionDigits: decimals });
 }
+
+/** Srpska mnozina: plural(2, 'prelazak', 'prelaska', 'prelazaka') -> 'prelaska' */
+export function plural(n, one, few, many) {
+  if (n % 10 === 1 && n % 100 !== 11) return one;
+  if (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14)) return few;
+  return many;
+}

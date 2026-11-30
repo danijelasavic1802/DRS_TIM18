@@ -11,8 +11,9 @@ Prvo upali **Docker Desktop** i sačekaj da piše *Engine running*.
 
 **Terminal 1 – baza, Redis i mejl server** (folder `DRS_TIM18`):
 ```
-docker compose up -d
+docker compose -f docker-compose.dev.yml up -d
 ```
+(Od etape 7 `docker compose up` bez `-f` podiže **ceo sistem** u Docker-u – vidi deo J.)
 
 **Terminal 2 – Engine:**
 ```
@@ -30,7 +31,7 @@ Aplikacija: http://localhost:5173 · Poslati mejlovi: **http://localhost:8025**
 
 Administrator: `admin@planinari.rs` / `Admin1234`
 
-Gašenje: **Ctrl + C** u terminalima 2 i 3, pa `docker compose down`.
+Gašenje: **Ctrl + C** u terminalima 2 i 3, pa `docker compose -f docker-compose.dev.yml down`.
 
 ---
 
@@ -307,6 +308,101 @@ Admin → **Admin panel**: na vrhu su kartice sa ukupnim brojem korisnika, plani
 
 ---
 
+## J. Etapa 7 – Docker, više računara i odbrana
+
+### J.0 Ubacivanje etape 7
+1. Ugasi Engine i Client (Ctrl + C).
+2. Iz foldera `DRS_TIM18`:
+   ```
+   tar -xf "%USERPROFILE%\Downloads\DRS_TIM18_etapa1-7.zip" -C "%USERPROFILE%\Desktop"
+   ```
+3. U folderu `engine`: `py -3.9 -m pipenv install` (dodati su `pillow` i `gunicorn`; gunicorn se koristi samo u Docker-u).
+
+### J.1 Ceo sistem u Docker-u (jedan računar)
+Sve komponente rade u kontejnerima: **mysql, redis, mailpit, engine (gunicorn, 2 procesa), weather-worker (zaseban proces), client (nginx)**.
+
+1. Ugasi lokalni Engine i Client (port 5000 mora biti slobodan).
+2. Iz foldera `DRS_TIM18`:
+   ```
+   docker compose up -d --build
+   ```
+   Prvi build traje nekoliko minuta (preuzima Python, Node i nginx image-e).
+3. Provera:
+   ```
+   docker compose ps
+   ```
+   Treba da rade: `drs_mysql`, `drs_redis`, `drs_mailpit`, `drs_engine` (healthy), `drs_weather_worker`, `drs_client`.
+4. Aplikacija: **http://localhost:8080** (sada port 8080, a ne 5173). Mejlovi: http://localhost:8025.
+   Baza je ista kao do sada, pa su tvoji korisnici i staze i dalje tu.
+5. Logovi:
+   ```
+   docker compose logs -f engine
+   docker compose logs -f weather-worker
+   ```
+6. Gašenje: `docker compose down` (podaci ostaju).
+
+Kako to radi: nginx u `client` kontejneru servira React aplikaciju i prosleđuje `/api` i `/ws` Engine-u, pa klijent i server rade na istoj adresi (nema CORS problema, a isti build radi na bilo kojoj IP adresi).
+
+### J.2 Test podaci za odbranu
+Jednom (sistem mora da radi):
+- u Docker-u: `docker compose exec engine python seed_demo.py`
+- ili lokalno, u folderu `engine`: `py -3.9 -m pipenv run python seed_demo.py`
+
+Upisuje 7 korisnika (lozinka za sve: `Planina1`), 8 staza na pravim vrhovima (Midžor, Pančićev vrh, Banjska stena, Šiljak na Rtnju, Trem, Tornik, Jankov kamen, Crveni čot) sa slikama, 21 ocenu, 15 prelazaka, komentare, omiljene i praćenja.
+
+| Uloga | Email |
+|---|---|
+| Administrator | `admin@planinari.rs` / `Admin1234` |
+| Autori | `milan@demo.rs`, `jelena@demo.rs`, `stefan@demo.rs` |
+| Planinari | `marija@demo.rs`, `nikola@demo.rs`, `ivana@demo.rs` |
+| Planinar sa zahtevom za autora | `luka@demo.rs` |
+
+Skripta se može pokrenuti više puta – ako podaci već postoje, ne radi ništa.
+
+### J.3 Pokretanje na više računara
+Računari moraju biti u **istoj mreži** (isti Wi-Fi ili hotspot). IP adresu računara vidiš komandom `ipconfig` (red **IPv4 Address**, npr. `192.168.1.10`).
+
+**Najjednostavnije – 2 računara:**
+- Računar 1 pokreće ceo sistem: `docker compose up -d --build`
+- Na računaru 2 se samo otvori browser: `http://<IP računara 1>:8080`
+
+**Komponente na različitim računarima (A, B, C):**
+
+| Računar | Šta radi | Komanda (iz foldera `DRS_TIM18`) |
+|---|---|---|
+| A | MySQL, Redis, Mailpit | `docker compose -f docker-compose.dev.yml up -d` |
+| B | Engine + worker | `docker compose --env-file vise-racunara.env -f docker-compose.engine.yml up -d --build` |
+| C | Client (nginx) | `docker compose --env-file vise-racunara.env -f docker-compose.client.yml up -d --build` |
+
+Na računarima B i C napravi fajl `vise-racunara.env` (kopija `vise-racunara.env.example`) i upiši IP adrese:
+```
+DATA_HOST=192.168.1.10     (računar A)
+ENGINE_HOST=192.168.1.11   (računar B)
+CLIENT_HOST=192.168.1.12   (računar C)
+```
+Aplikacija se otvara na: `http://<IP računara C>:8080`.
+Ako imate samo 2 računara, jedan može biti i A i B (pokrene oba fajla).
+
+**Windows firewall** mora da propusti portove: 3307, 6379, 1025 (računar A), 5000 (B), 8080 (C).
+U PowerShell-u **kao administrator**:
+```
+New-NetFirewallRule -DisplayName "DRS projekat" -Direction Inbound -Protocol TCP -LocalPort 3307,6379,1025,8025,5000,8080 -Action Allow
+```
+
+### J.4 Spisak za odbranu
+1. `docker compose up -d --build` → `docker compose ps` (6 kontejnera)
+2. `docker compose exec engine python seed_demo.py`
+3. Otvoriti http://localhost:8080 (i sa drugog računara preko IP adrese)
+4. Prijava/registracija, blokada posle 3 pokušaja (deo D), odjava
+5. Admin: Luka → odobri zahtev uživo, mejl u Mailpit-u (deo E)
+6. Staza: ocena, omiljene, komentar → mejl autoru, keš popularnih (deo F)
+7. Praćenje + novi prelazak → obaveštenje uživo, rekord, profil autora (deo G)
+8. Uslovi na vrhu, circuit breaker, upozorenje o nevremenu (deo H)
+9. PDF izveštaj (deo I)
+10. Pokazati procese: `docker compose logs engine | findstr pid` (mejl, PDF) i `docker compose logs weather-worker`
+
+---
+
 ## Česti problemi
 
 | Problem | Rešenje |
@@ -317,3 +413,6 @@ Admin → **Admin panel**: na vrhu su kartice sa ukupnim brojem korisnika, plani
 | `Keš servis (Redis) trenutno nije dostupan.` | Docker Desktop nije upaljen ili nije pokrenut `docker compose up -d` |
 | Admin panel stalno piše „Povezivanje...“ | Engine nije pokrenut; ili aplikacija nije otvorena na `localhost:5173` (WebSocket prima samo tu adresu) |
 | Mejl ne stiže u Mailpit | proveri da `drs_mailpit` radi (`docker compose ps`) i pogledaj grešku `[email ...]` u terminalu Engine-a |
+| `docker compose up` javlja da je port 5000 zauzet | ugasi lokalno pokrenut Engine (Ctrl + C) |
+| `drs_engine` nije healthy | `docker compose logs engine` – najčešće još čeka bazu; sačekaj minut |
+| Sa drugog računara se ne otvara stranica | firewall (J.3), ili računari nisu u istoj mreži; probaj `ping <IP>` |

@@ -13,7 +13,7 @@ import { useToast } from '../context/ToastContext';
 import {
   DIFFICULTIES, SEASONS, TIMES_OF_DAY, TRAIL_TAGS, TRAIL_TYPES, labelOf,
 } from '../utils/constants';
-import { formatDateTime, formatDuration, formatNumber, mediaUrl } from '../utils/format';
+import { formatDateTime, formatDuration, formatNumber, mediaUrl, plural } from '../utils/format';
 import { validateComment } from '../utils/validation';
 
 /* ---------------- komentari ---------------- */
@@ -191,7 +191,7 @@ export default function TrailDetailPage() {
           <h1>{trail.name}</h1>
           <div className="trail-hero__rating">
             <StarRating value={trail.avg_rating} size={22} />
-            <span>{trail.rating_count ? `${formatNumber(trail.avg_rating)} / 5 (${trail.rating_count} ocena)` : 'Još nema ocena'}</span>
+            <span>{trail.rating_count ? `${formatNumber(trail.avg_rating)} / 5 (${trail.rating_count} ${plural(trail.rating_count, 'ocena', 'ocene', 'ocena')})` : 'Još nema ocena'}</span>
             <span>♥ {trail.favorite_count}</span>
           </div>
         </div>

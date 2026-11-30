@@ -1,0 +1,9 @@
+.venv
+venv
+__pycache__
+*.pyc
+.env
+uploads
+dump.rdb
+.idea
+.vscode

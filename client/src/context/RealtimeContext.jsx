@@ -2,9 +2,18 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { API_URL, TOKEN_KEY } from '../api/http';
 import { useAuth } from './AuthContext';
 
-// ws://localhost:5000/ws  (izvodi se iz adrese API-ja ako VITE_WS_URL nije zadat)
-const WS_URL = import.meta.env.VITE_WS_URL
-  || `${API_URL.replace(/^http/, 'ws').replace(/\/api\/?$/, '')}/ws`;
+// Adresa WebSocket-a se izvodi iz adrese API-ja:
+//  - razvoj:  API_URL = http://localhost:5000/api  ->  ws://localhost:5000/ws
+//  - Docker:  API_URL = /api (nginx proksi)         ->  ws://<ista adresa kao stranica>/ws
+function buildWsUrl() {
+  if (import.meta.env.VITE_WS_URL) return import.meta.env.VITE_WS_URL;
+  if (API_URL.startsWith('/')) {
+    const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    return `${protocol}://${window.location.host}/ws`;
+  }
+  return `${API_URL.replace(/^http/, 'ws').replace(/\/api\/?$/, '')}/ws`;
+}
+const WS_URL = buildWsUrl();
 
 const RealtimeContext = createContext(null);
 

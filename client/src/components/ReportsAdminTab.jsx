@@ -3,7 +3,7 @@ import { parseApiError } from '../api/http';
 import { reportApi } from '../api/trailApi';
 import { useRealtimeEvent } from '../context/RealtimeContext';
 import { useToast } from '../context/ToastContext';
-import { formatDateTime } from '../utils/format';
+import { formatDateTime, plural } from '../utils/format';
 
 const STATUS = {
   U_IZRADI: { label: 'U izradi...', cls: 'na_cekanju' },
@@ -100,7 +100,7 @@ export default function ReportsAdminTab() {
           <h4>Najposećeniji planinski masiv</h4>
           {!overview.most_visited ? <p className="muted">Još nema zabeleženih prelazaka.</p> : (
             <>
-              <p className="most-visited">⛰️ <strong>{overview.most_visited.mountain_range}</strong> – {overview.most_visited.hikes} prelazaka</p>
+              <p className="most-visited">⛰️ <strong>{overview.most_visited.mountain_range}</strong> – {overview.most_visited.hikes} {plural(overview.most_visited.hikes, 'prelazak', 'prelaska', 'prelazaka')}</p>
               <table className="table">
                 <thead><tr><th>Masiv</th><th>Prelazaka</th></tr></thead>
                 <tbody>

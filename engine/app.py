@@ -53,7 +53,7 @@ def create_app(settings=Settings, start_background=True):
     db.init_app(app)
     ma.init_app(app)
     jwt.init_app(app)
-    CORS(app, resources={r"/api/*": {"origins": [settings.CLIENT_URL]}})
+    CORS(app, resources={r"/api/*": {"origins": settings.CLIENT_URLS}})
 
     register_jwt_callbacks(jwt)
     register_error_handlers(app)

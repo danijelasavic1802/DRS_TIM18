@@ -1,0 +1,49 @@
+# =====================================================================
+#  RACUNAR B: Engine + worker za nevreme
+#  Baza, Redis i Mailpit rade na RACUNARU A (docker-compose.dev.yml).
+#
+#  Pokretanje:  docker compose --env-file vise-racunara.env -f docker-compose.engine.yml up -d --build
+#  U vise-racunara.env upisati IP adrese (primer: vise-racunara.env.example).
+# =====================================================================
+
+services:
+  engine:
+    build: ./engine
+    container_name: drs_engine
+    restart: unless-stopped
+    environment: &engine_env
+      DATABASE_URL: mysql+mysqlconnector://drs_user:drs_pass@${DATA_HOST:?Upisi DATA_HOST}:3307/drs_planinarenje?charset=utf8mb4
+      REDIS_URL: redis://${DATA_HOST}:6379/0
+      MAIL_HOST: ${DATA_HOST}
+      MAIL_PORT: "1025"
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-promeni-me-u-dugacak-tajni-kljuc-od-bar-32-karaktera}
+      CLIENT_URL: http://${CLIENT_HOST:-localhost}:8080,http://localhost:8080,http://localhost:5173
+      ADMIN_EMAIL: admin@planinari.rs
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin1234}
+      UPLOAD_FOLDER: /app/uploads
+      START_WEATHER_WORKER: "0"
+      STORM_WIND_KMH: ${STORM_WIND_KMH:-60}
+      GUNICORN_WORKERS: "2"
+      TZ: Europe/Belgrade
+    ports:
+      - "5000:5000"
+    volumes:
+      - engine_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  weather-worker:
+    build: ./engine
+    container_name: drs_weather_worker
+    restart: unless-stopped
+    command: ["python", "worker.py"]
+    environment: *engine_env
+    depends_on:
+      engine:
+        condition: service_healthy
+
+volumes:
+  engine_uploads:

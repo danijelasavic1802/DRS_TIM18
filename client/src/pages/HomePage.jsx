@@ -6,7 +6,7 @@ import StarRating from '../components/StarRating';
 import { TrailGrid } from '../components/TrailCard';
 import { useAuth } from '../context/AuthContext';
 import { ROLE_LABELS } from '../utils/constants';
-import { formatNumber } from '../utils/format';
+import { formatNumber, plural } from '../utils/format';
 
 function CacheBadge({ fromCache }) {
   return (
@@ -66,7 +66,8 @@ export default function HomePage() {
                   <Link to={`/authors/${a.id}`} className="top-authors__name">{a.first_name} {a.last_name}</Link>
                   <StarRating value={a.avg_rating} size={16} />
                   <span className="muted small">
-                    {formatNumber(a.avg_rating, 2)} ({a.rating_count} ocena) · {a.trail_count} staza
+                    {formatNumber(a.avg_rating, 2)} ({a.rating_count} {plural(a.rating_count, 'ocena', 'ocene', 'ocena')})
+                    {' · '}{a.trail_count} {plural(a.trail_count, 'staza', 'staze', 'staza')}
                   </span>
                 </li>
               ))}

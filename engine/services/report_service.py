@@ -22,6 +22,15 @@ RECENT_KEY = "reports:recent"
 FONTS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "fonts")
 
 
+def plural(n, one, few, many):
+    """Srpska mnozina: 1 prelazak, 2 prelaska, 5 prelazaka (21 prelazak, 12 prelazaka...)."""
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
 def report_key(report_id):
     return "report:%s" % report_id
 
@@ -186,7 +195,9 @@ def _build_pdf(path, data, report_id):
     story.append(Paragraph("Najposećeniji planinski masiv", h2))
     if data["most_visited"]:
         mv = data["most_visited"]
-        story.append(Paragraph("<b>%s</b> – %d zabeleženih prelazaka." % (mv["mountain_range"], mv["hikes"]), body))
+        story.append(Paragraph("<b>%s</b> – %d %s." % (
+            mv["mountain_range"], mv["hikes"],
+            plural(mv["hikes"], "zabeležen prelazak", "zabeležena prelaska", "zabeleženih prelazaka")), body))
         rows = [["Planinski masiv", "Broj prelazaka"]] + [[m["mountain_range"], str(m["hikes"])] for m in data["by_mountain"]]
         story += [Spacer(1, 6), table(rows, [110 * mm, 54 * mm])]
     else:
@@ -194,7 +205,8 @@ def _build_pdf(path, data, report_id):
 
     # --- ukupno prelazaka ---
     story.append(Paragraph("Ukupan broj zabeleženih prelazaka", h2))
-    story.append(Paragraph("Na platformi je ukupno zabeleženo <b>%d</b> prelazaka staza." % c["hikes_total"], body))
+    story.append(Paragraph("Na platformi je ukupno zabeleženo <b>%d</b> %s staza." % (
+        c["hikes_total"], plural(c["hikes_total"], "prelazak", "prelaska", "prelazaka")), body))
 
     def footer(canvas, doc):
         canvas.saveState()

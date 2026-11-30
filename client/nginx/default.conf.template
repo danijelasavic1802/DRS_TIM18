@@ -1,0 +1,36 @@
+# nginx za Client kontejner.
+# ${ENGINE_UPSTREAM} se popunjava pri pokretanju (npr. engine:5000 ili 192.168.1.11:5000).
+
+server {
+    listen 80;
+    server_name _;
+    client_max_body_size 10m;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # REST API -> Engine
+    location /api/ {
+        proxy_pass http://${ENGINE_UPSTREAM};
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 120s;
+    }
+
+    # WebSocket -> Engine (real-time dogadjaji)
+    location /ws {
+        proxy_pass http://${ENGINE_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $http_host;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    # React ruter: sve ostale adrese vracaju index.html
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

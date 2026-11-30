@@ -21,3 +21,9 @@ engine/uploads/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Redis snimak (nastaje ako se redis-server pokrene u folderu projekta)
+dump.rdb
+
+# IP adrese za rad na vise racunara
+vise-racunara.env

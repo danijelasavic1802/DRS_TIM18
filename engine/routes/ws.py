@@ -4,6 +4,8 @@ WebSocket endpoint (flask-sock, kao na vezbi 6).
 Klijent se povezuje na  ws://<engine>/ws?token=<JWT>
 i preko ove konekcije prima real-time dogadjaje (services/realtime.py).
 """
+from urllib.parse import urlparse
+
 from flask import request
 from flask_jwt_extended import decode_token
 from flask_sock import Sock
@@ -38,8 +40,11 @@ def _authenticate(token):
 
 @sock.route("/ws")
 def websocket(ws):
+    # Dozvoljeni su klijenti sa adresa iz CLIENT_URL, kao i klijent koji se servira sa iste
+    # adrese preko nginx proksija (Docker) - tada se Origin poklapa sa Host zaglavljem.
     origin = request.headers.get("Origin")
-    if origin and origin.rstrip("/") != Settings.CLIENT_URL.rstrip("/"):
+    same_host = origin and urlparse(origin).netloc == request.host
+    if origin and origin.rstrip("/") not in Settings.CLIENT_URLS and not same_host:
         ws.close(reason=POLICY_VIOLATION, message="Nedozvoljen izvor.")
         return
 

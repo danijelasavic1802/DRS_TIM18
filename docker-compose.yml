@@ -1,9 +1,16 @@
-# Etapa 1: pomocni servisi za razvoj (baza, kes i test mejl server).
-# Engine i Client se za sada pokrecu lokalno; u poslednjoj etapi se i oni dodaju ovde.
+# =====================================================================
+#  CEO SISTEM U DOCKER-U (sve komponente na jednom racunaru)
 #
-# Pokretanje:  docker compose up -d
-# Gasenje:     docker compose down
-# Brisanje svih podataka (prazna baza):  docker compose down -v
+#  Pokretanje:   docker compose up -d --build
+#  Aplikacija:   http://localhost:8080        (ili http://<IP racunara>:8080 sa drugog racunara)
+#  Mejlovi:      http://localhost:8025
+#  Gasenje:      docker compose down          (podaci ostaju)
+#  Test podaci:  docker compose exec engine python seed_demo.py
+#
+#  Za razvoj (Engine i Client pokrenuti lokalno) koristi docker-compose.dev.yml.
+#  Za rad na vise racunara: docker-compose.dev.yml (A), docker-compose.engine.yml (B),
+#  docker-compose.client.yml (C) - uputstvo u UPUTSTVO.md, deo J.
+# =====================================================================
 
 services:
   mysql:
@@ -18,33 +25,96 @@ services:
       TZ: Europe/Belgrade
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ports:
-      - "3307:3306"   # na racunaru 3307 (da ne smeta lokalno instaliranom MySQL-u)
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_pass"]
       interval: 5s
       timeout: 5s
-      retries: 20
+      retries: 30
 
   redis:
     image: redis:7-alpine
     container_name: drs_redis
     restart: unless-stopped
+    command: ["redis-server", "--protected-mode", "no"]
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
-  # Lazni SMTP server za razvoj: svi poslati mejlovi se vide na http://localhost:8025
-  # (koristi se od etape 2 - obavestenja o zahtevima i komentarima)
   mailpit:
     image: axllent/mailpit:latest
     container_name: drs_mailpit
     restart: unless-stopped
     ports:
-      - "1025:1025"   # SMTP
-      - "8025:8025"   # veb prikaz poslatih mejlova
+      - "1025:1025"
+      - "8025:8025"
+
+  # Flask aplikacija (gunicorn, vise procesa)
+  engine:
+    build: ./engine
+    container_name: drs_engine
+    restart: unless-stopped
+    environment: &engine_env
+      DATABASE_URL: mysql+mysqlconnector://drs_user:drs_pass@mysql:3306/drs_planinarenje?charset=utf8mb4
+      REDIS_URL: redis://redis:6379/0
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-promeni-me-u-dugacak-tajni-kljuc-od-bar-32-karaktera}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080,http://localhost:5173}
+      ADMIN_EMAIL: admin@planinari.rs
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin1234}
+      UPLOAD_FOLDER: /app/uploads
+      START_WEATHER_WORKER: "0"        # worker za nevreme radi u posebnom kontejneru (ispod)
+      STORM_WIND_KMH: ${STORM_WIND_KMH:-60}
+      GUNICORN_WORKERS: "2"
+      TZ: Europe/Belgrade
+    ports:
+      - "5000:5000"
+    volumes:
+      # ista fascikla kao kod lokalnog pokretanja, pa slike rade i u Docker-u i bez njega
+      - ./engine/uploads:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Zaseban proces: periodicna provera nevremena (isti kod kao Engine, druga komanda)
+  weather-worker:
+    build: ./engine
+    container_name: drs_weather_worker
+    restart: unless-stopped
+    command: ["python", "worker.py"]
+    environment: *engine_env
+    depends_on:
+      engine:
+        condition: service_healthy
+
+  # React aplikacija iza nginx-a (prosledjuje /api i /ws Engine-u)
+  client:
+    build: ./client
+    container_name: drs_client
+    restart: unless-stopped
+    environment:
+      ENGINE_UPSTREAM: engine:5000
+    ports:
+      - "8080:80"
+    depends_on:
+      engine:
+        condition: service_healthy
 
 volumes:
   mysql_data:

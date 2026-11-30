@@ -16,7 +16,10 @@ Projekat iz predmeta **Distribuirani računarski sistemi 2026/2027**.
 
 ```
 DRS_TIM18/
-├── docker-compose.yml        # MySQL, Redis, Mailpit
+├── docker-compose.yml        # ceo sistem (6 kontejnera)
+├── docker-compose.dev.yml    # samo MySQL, Redis, Mailpit (razvoj / računar A)
+├── docker-compose.engine.yml # Engine + worker na drugom računaru (B)
+├── docker-compose.client.yml # Client na drugom računaru (C)
 ├── engine/                   # Flask aplikacija (Engine)
 │   ├── app.py                # pokretanje i create_app()
 │   ├── config.py             # db, ma, jwt, redis_client (kao na vežbama)
@@ -39,11 +42,28 @@ DRS_TIM18/
         └── utils/            # validacija i konstante
 ```
 
-## Brzo pokretanje (detaljno u `UPUTSTVO.md`)
+## Pokretanje celog sistema u Docker-u
+
+```bash
+docker compose up -d --build
+docker compose exec engine python seed_demo.py     # test podaci (jednom)
+```
+Aplikacija: http://localhost:8080 · Mejlovi: http://localhost:8025 · Više računara: `UPUTSTVO.md`, deo J.
+
+| Kontejner | Uloga |
+|---|---|
+| `drs_mysql` | MySQL 8 baza |
+| `drs_redis` | Redis keš (keš, blokade, crna lista tokena, circuit breaker, pub/sub) |
+| `drs_mailpit` | test SMTP server |
+| `drs_engine` | Flask + gunicorn (2 procesa) |
+| `drs_weather_worker` | zaseban proces – provera nevremena |
+| `drs_client` | React build iza nginx-a (prosleđuje `/api` i `/ws` Engine-u) |
+
+## Pokretanje za razvoj (detaljno u `UPUTSTVO.md`)
 
 ```bash
 # 1. baza, redis i mejl server
-docker compose up -d
+docker compose -f docker-compose.dev.yml up -d
 
 # 2. engine
 cd engine
@@ -58,7 +78,7 @@ npm install
 npm run dev
 ```
 
-Klijent: http://localhost:5173 · Engine: http://localhost:5000/api/health · Mejlovi: http://localhost:8025
+Klijent (razvoj): http://localhost:5173 · Engine: http://localhost:5000/api/health · Mejlovi: http://localhost:8025
 
 Početni administrator: `admin@planinari.rs` / `Admin1234`
 
@@ -70,4 +90,4 @@ Početni administrator: `admin@planinari.rs` / `Admin1234`
 - [x] **Etapa 4** – dnevnik prelazaka (dodavanje, izmena, brisanje, slika), lista prelazaka i rekordni prelazak, praćenje staze sa real-time obaveštenjima i listom obaveštenja (zvonce), profil autora (najviši osvojeni vrh, prosečna ocena), Redis keš top liste autora
 - [x] **Etapa 5** – uslovi na vrhu (Open-Meteo, poziva ga samo Engine), keš prognoze (30 min) + rezervna kopija (6 h), circuit breaker sa tri stanja u Redis-u, worker proces za upozorenja o nevremenu (real-time + lista obaveštenja, bez ponavljanja)
 - [x] **Etapa 6** – statistika za administratora (korisnici, autori, planinari, staze, prelasci), PDF izveštaj (top 5 autora po prosečnoj oceni, najposećeniji masiv, ukupan broj prelazaka) generisan u zasebnom procesu, uz obaveštenje preko WebSocket-a
-- [ ] Etapa 7 – dokerizacija svih komponenti, više računara, test podaci
+- [x] **Etapa 7** – Dockerfile za Engine (gunicorn) i Client (nginx), docker-compose za ceo sistem, worker kao zaseban kontejner, pokretanje na više računara, skripta sa test podacima

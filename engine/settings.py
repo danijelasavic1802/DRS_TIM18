@@ -36,8 +36,9 @@ class Settings:
     )
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=_int_env("JWT_EXPIRES_MINUTES", 60))
 
-    # CORS - dozvoljen je samo URL klijenta
+    # CORS - dozvoljene su samo adrese klijenta (vise adresa se odvaja zarezom)
     CLIENT_URL = os.getenv("CLIENT_URL", "http://localhost:5173")
+    CLIENT_URLS = [u.strip().rstrip("/") for u in CLIENT_URL.split(",") if u.strip()]
 
     # Zastita od pogadjanja lozinke
     LOGIN_MAX_ATTEMPTS = _int_env("LOGIN_MAX_ATTEMPTS", 3)

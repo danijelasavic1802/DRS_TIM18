@@ -18,6 +18,8 @@ colorama = "*"
 flask-sock = "~=0.7"
 requests = "~=2.32"
 reportlab = "~=4.2"
+pillow = "*"
+gunicorn = {version = "~=23.0", markers = "sys_platform != 'win32'"}
 
 [dev-packages]
 

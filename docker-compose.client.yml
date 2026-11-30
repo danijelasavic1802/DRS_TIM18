@@ -1,0 +1,17 @@
+# =====================================================================
+#  RACUNAR C: Client (React + nginx)
+#  nginx prosledjuje /api i /ws Engine-u koji radi na RACUNARU B.
+#
+#  Pokretanje:  docker compose --env-file vise-racunara.env -f docker-compose.client.yml up -d --build
+#  Aplikacija:  http://<IP racunara C>:8080
+# =====================================================================
+
+services:
+  client:
+    build: ./client
+    container_name: drs_client
+    restart: unless-stopped
+    environment:
+      ENGINE_UPSTREAM: ${ENGINE_HOST:?Upisi ENGINE_HOST}:5000
+    ports:
+      - "8080:80"

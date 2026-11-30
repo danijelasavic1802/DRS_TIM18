@@ -1,0 +1,53 @@
+# =====================================================================
+#  RAZVOJ: samo baza, Redis i mejl server u Docker-u
+#  (Engine i Client se pokrecu lokalno: python app.py / npm run dev)
+#
+#  Pokretanje:  docker compose -f docker-compose.dev.yml up -d
+#  Gasenje:     docker compose -f docker-compose.dev.yml down
+#
+#  Isti fajl se koristi i na RACUNARU A kada sistem radi na vise racunara.
+# =====================================================================
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: drs_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: drs_planinarenje
+      MYSQL_USER: drs_user
+      MYSQL_PASSWORD: drs_pass
+      TZ: Europe/Belgrade
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    container_name: drs_redis
+    restart: unless-stopped
+    command: ["redis-server", "--protected-mode", "no"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: drs_mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  mysql_data:
+  redis_data:
