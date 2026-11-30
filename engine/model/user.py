@@ -60,3 +60,15 @@ class UserSchema(ma.Schema):
     role = fields.String()
     profile_image = fields.String(allow_none=True)
     created_at = fields.DateTime()
+
+
+class UserBasicSchema(ma.Schema):
+    """Skraceni podaci o korisniku (za liste i ugnjezdene prikaze)."""
+
+    id = fields.Integer()
+    first_name = fields.String()
+    last_name = fields.String()
+    email = fields.Email()
+    role = fields.String()
+    profile_image = fields.String(allow_none=True)
+    created_at = fields.DateTime()

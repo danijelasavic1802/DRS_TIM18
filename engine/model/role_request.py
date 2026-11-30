@@ -1,4 +1,6 @@
-from config import db
+from marshmallow import fields
+
+from config import db, ma
 from model.enums import RoleRequestStatus, utc_now
 
 
@@ -15,3 +17,12 @@ class RoleRequest(db.Model):
     decided_at = db.Column(db.DateTime, nullable=True)
 
     user = db.relationship("User", back_populates="role_requests")
+
+
+class RoleRequestSchema(ma.Schema):
+    id = fields.Integer()
+    status = fields.String()
+    rejection_reason = fields.String(allow_none=True)
+    created_at = fields.DateTime()
+    decided_at = fields.DateTime(allow_none=True)
+    user = fields.Nested("UserBasicSchema")

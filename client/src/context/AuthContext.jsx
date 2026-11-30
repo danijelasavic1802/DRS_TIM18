@@ -46,7 +46,17 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, setUser, loading, login, logout }), [user, loading, login, logout]);
+  // Ponovo ucitava podatke o korisniku (npr. kada mu administrator promeni ulogu)
+  const refreshUser = useCallback(async () => {
+    const fresh = await authApi.me();
+    setUser(fresh);
+    return fresh;
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, setUser, loading, login, logout, refreshUser }),
+    [user, loading, login, logout, refreshUser],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

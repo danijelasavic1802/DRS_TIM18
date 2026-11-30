@@ -68,3 +68,31 @@ export function validateLogin(form) {
   };
   return Object.fromEntries(Object.entries(errors).filter(([, msg]) => msg));
 }
+
+/** Izmena profila - ista pravila kao registracija, bez lozinke. */
+export function validateProfile(form) {
+  const { password, confirm_password: confirm, ...errors } = validateRegister({
+    ...form, password: 'Planina1', confirm_password: 'Planina1',
+  });
+  return errors;
+}
+
+export function validatePasswordChange(form) {
+  const errors = {
+    current_password: form.current_password ? null : 'Polje je obavezno.',
+    new_password: validatePassword(form.new_password)
+      || (form.new_password === form.current_password ? 'Nova lozinka mora biti različita od trenutne.' : null),
+    confirm_password: !form.confirm_password
+      ? 'Polje je obavezno.'
+      : form.confirm_password !== form.new_password ? 'Lozinke se ne poklapaju.' : null,
+  };
+  return Object.fromEntries(Object.entries(errors).filter(([, msg]) => msg));
+}
+
+export function validateRejectReason(reason) {
+  const v = reason.trim();
+  if (!v) return 'Unesite razlog odbijanja.';
+  if (v.length < 5) return 'Razlog mora imati bar 5 karaktera.';
+  if (v.length > 500) return 'Razlog može imati najviše 500 karaktera.';
+  return null;
+}

@@ -25,7 +25,8 @@ DRS_TIM18/
 │   ├── model/                # SQLAlchemy modeli (tabele)
 │   ├── routes/               # Blueprint-ovi sa REST rutama
 │   ├── schemas/              # validacija ulaznih podataka (marshmallow)
-│   ├── services/             # poslovna logika (Redis, seed...)
+│   ├── services/             # poslovna logika (Redis, imejl proces, real-time, slike...)
+│   ├── uploads/              # otpremljene slike (ne ide na GitHub)
 │   └── utils/                # dekoratori, obrada grešaka
 └── client/                   # React aplikacija (Client)
     └── src/
@@ -45,8 +46,8 @@ docker compose up -d
 # 2. engine
 cd engine
 copy .env.example .env          # (Mac/Linux: cp .env.example .env)
-python -m pipenv install
-python -m pipenv run python app.py
+py -3.9 -m pipenv install
+py -3.9 -m pipenv run python app.py
 
 # 3. client (u novom terminalu)
 cd client
@@ -62,7 +63,7 @@ Početni administrator: `admin@planinari.rs` / `Admin1234`
 ## Status po etapama
 
 - [x] **Etapa 1** – struktura, modeli baze, registracija, JWT prijava, blokada nakon 3 neuspešna pokušaja (Redis), odjava (crna lista tokena u Redis-u), validacija na klijentu i serveru
-- [ ] Etapa 2 – korisnici i uloge, zahtevi za autora, imejl, WebSocket za administratora
+- [x] **Etapa 2** – izmena profila i profilna slika, promena lozinke, zahtev za ulogu autora, administratorski panel (korisnici, odobravanje/odbijanje uz razlog), imejl obaveštenja iz zasebnog procesa, real-time događaji preko WebSocket-a (Redis pub/sub)
 - [ ] Etapa 3 – staze, ocene, omiljene, komentari, keš popularnih staza
 - [ ] Etapa 4 – dnevnik prelazaka, praćenje staza, profil autora
 - [ ] Etapa 5 – uslovi na vrhu, keš prognoze, circuit breaker, upozorenja o nevremenu

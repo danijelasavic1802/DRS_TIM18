@@ -4,6 +4,7 @@ Engine - Flask aplikacija platforme za razmenu planinarskih staza.
 Pokretanje (iz foldera engine):
     pipenv run python app.py
 """
+import os
 import time
 
 from flask import Flask, jsonify
@@ -12,7 +13,13 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
 from config import db, jwt, ma
+from routes.admin import bp as admin_bp
 from routes.auth import bp as auth_bp
+from routes.role_requests import bp as role_requests_bp
+from routes.uploads import bp as uploads_bp
+from routes.users import bp as users_bp
+from routes.ws import sock
+from services import realtime
 from services.seed_service import ensure_admin
 from settings import Settings
 from utils.handlers import register_error_handlers, register_jwt_callbacks
@@ -44,7 +51,10 @@ def create_app(settings=Settings):
     register_jwt_callbacks(jwt)
     register_error_handlers(app)
 
-    app.register_blueprint(auth_bp)
+    sock.init_app(app)
+    for blueprint in (auth_bp, users_bp, role_requests_bp, admin_bp, uploads_bp):
+        app.register_blueprint(blueprint)
+    os.makedirs(settings.UPLOAD_FOLDER, exist_ok=True)
 
     @app.route("/api/health")
     def health():
@@ -55,6 +65,8 @@ def create_app(settings=Settings):
         db.create_all()
         ensure_admin()
 
+    # Nit koja prosledjuje real-time dogadjaje (Redis pub/sub -> WebSocket klijenti)
+    realtime.start_listener()
     return app
 
 

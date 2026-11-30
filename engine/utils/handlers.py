@@ -56,7 +56,8 @@ def register_error_handlers(app):
 
     @app.errorhandler(HTTPException)
     def http_error(err):
-        messages = {404: "Resurs nije pronađen.", 405: "Metoda nije dozvoljena."}
+        messages = {404: "Resurs nije pronađen.", 405: "Metoda nije dozvoljena.",
+                    413: "Fajl je prevelik."}
         return jsonify({"message": messages.get(err.code, err.description)}), err.code
 
     @app.errorhandler(Exception)

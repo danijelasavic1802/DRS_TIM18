@@ -3,10 +3,10 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import create_access_token, current_user, get_jwt, jwt_required
 
 from config import db
-from model import User, UserSchema
+from model import User, UserBasicSchema, UserSchema
 from model.enums import Role
 from schemas.auth import LoginSchema, RegisterSchema
-from services import auth_service
+from services import auth_service, realtime
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -33,6 +33,8 @@ def register():
     db.session.add(user)
     db.session.commit()
 
+    # Administratori vide novog korisnika u listi bez osvezavanja stranice
+    realtime.publish("user_registered", UserBasicSchema().dump(user), roles=[Role.ADMIN])
     return jsonify({
         "message": "Registracija je uspešna. Sada se možete prijaviti.",
         "user": UserSchema().dump(user),

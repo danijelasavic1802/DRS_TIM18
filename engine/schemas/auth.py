@@ -15,7 +15,7 @@ class TrimmedSchema(Schema):
     def strip_strings(self, data, **kwargs):
         if not isinstance(data, dict):
             return data
-        return {key: (value.strip() if isinstance(value, str) and key != "password" else value)
+        return {key: (value.strip() if isinstance(value, str) and "password" not in key else value)
                 for key, value in data.items()}
 
 

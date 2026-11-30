@@ -47,6 +47,21 @@ class Settings:
     ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@planinari.rs")
     ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "Admin1234")
 
+    # Slanje imejla (u razvoju Mailpit iz docker-compose: http://localhost:8025)
+    MAIL_HOST = os.getenv("MAIL_HOST", "localhost")
+    MAIL_PORT = _int_env("MAIL_PORT", 1025)
+    MAIL_USERNAME = os.getenv("MAIL_USERNAME", "")
+    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
+    MAIL_USE_TLS = os.getenv("MAIL_USE_TLS", "0") == "1"
+    MAIL_SENDER = os.getenv("MAIL_SENDER", "Planinarske staze <no-reply@planinari.rs>")
+
+    # Otpremljene slike
+    UPLOAD_FOLDER = os.path.abspath(
+        os.getenv("UPLOAD_FOLDER", os.path.join(os.path.dirname(__file__), "uploads"))
+    )
+    MAX_IMAGE_MB = _int_env("MAX_IMAGE_MB", 5)
+    MAX_CONTENT_LENGTH = (MAX_IMAGE_MB + 1) * 1024 * 1024
+
     # Flask server
     FLASK_HOST = os.getenv("FLASK_HOST", "0.0.0.0")
     FLASK_PORT = _int_env("FLASK_PORT", 5000)
