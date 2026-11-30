@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { parseApiError } from '../api/http';
 import { adminApi } from '../api/userApi';
 import Avatar from '../components/Avatar';
+import WeatherAdminTab from '../components/WeatherAdminTab';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime, useRealtimeEvent } from '../context/RealtimeContext';
 import { useToast } from '../context/ToastContext';
@@ -251,10 +252,13 @@ export default function AdminPage() {
       <div className="tabs">
         <button type="button" className={tab === 'requests' ? 'active' : ''} onClick={() => setTab('requests')}>Zahtevi za ulogu autora</button>
         <button type="button" className={tab === 'users' ? 'active' : ''} onClick={() => setTab('users')}>Korisnici</button>
+        <button type="button" className={tab === 'weather' ? 'active' : ''} onClick={() => setTab('weather')}>Vremenska prognoza</button>
       </div>
 
       <section className="card">
-        {tab === 'requests' ? <RoleRequestsTab onChange={loadStats} /> : <UsersTab onChange={loadStats} />}
+        {tab === 'requests' && <RoleRequestsTab onChange={loadStats} />}
+        {tab === 'users' && <UsersTab onChange={loadStats} />}
+        {tab === 'weather' && <WeatherAdminTab />}
       </section>
     </div>
   );

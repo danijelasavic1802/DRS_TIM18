@@ -66,3 +66,11 @@ export const authorApi = {
   get: (id) => http.get(`/authors/${id}`).then((r) => r.data),
   top: () => http.get('/authors/top').then((r) => r.data),
 };
+
+export const weatherApi = {
+  forTrail: (trailId) => http.get(`/trails/${trailId}/weather`).then((r) => r.data),
+  status: () => http.get('/admin/weather/status').then((r) => r.data),
+  checkNow: () => http.post('/admin/weather/check').then((r) => r.data),
+  simulateOutage: (enabled) => http.post('/admin/weather/simulate-outage', { enabled }).then((r) => r.data),
+  clearCache: () => http.post('/admin/weather/clear-cache').then((r) => r.data),
+};

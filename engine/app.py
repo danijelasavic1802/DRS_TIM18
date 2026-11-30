@@ -23,6 +23,7 @@ from routes.role_requests import bp as role_requests_bp
 from routes.trails import bp as trails_bp
 from routes.uploads import bp as uploads_bp
 from routes.users import bp as users_bp
+from routes.weather import bp as weather_bp
 from routes.ws import sock
 from services import realtime
 from services.seed_service import ensure_admin
@@ -44,7 +45,7 @@ def wait_for_database(retries=15, delay=2):
     raise RuntimeError("Nije moguce povezati se sa bazom podataka.")
 
 
-def create_app(settings=Settings):
+def create_app(settings=Settings, start_background=True):
     app = Flask(__name__)
     app.config.from_object(settings)
 
@@ -58,7 +59,7 @@ def create_app(settings=Settings):
 
     sock.init_app(app)
     for blueprint in (auth_bp, users_bp, role_requests_bp, admin_bp, uploads_bp, trails_bp, comments_bp,
-                      hike_logs_bp, notifications_bp, authors_bp):
+                      hike_logs_bp, notifications_bp, authors_bp, weather_bp):
         app.register_blueprint(blueprint)
     os.makedirs(settings.UPLOAD_FOLDER, exist_ok=True)
 
@@ -71,11 +72,19 @@ def create_app(settings=Settings):
         db.create_all()
         ensure_admin()
 
-    # Nit koja prosledjuje real-time dogadjaje (Redis pub/sub -> WebSocket klijenti)
-    realtime.start_listener()
+    if start_background:
+        # Nit koja prosledjuje real-time dogadjaje (Redis pub/sub -> WebSocket klijenti)
+        realtime.start_listener()
     return app
 
 
 if __name__ == "__main__":
     application = create_app()
+
+    # Worker za proveru nevremena je ZASEBAN PROCES. U debug rezimu Flask pokrece aplikaciju dvaput
+    # (nadzorni proces + proces koji radi), pa worker pokrecemo samo u procesu koji stvarno radi.
+    if Settings.START_WEATHER_WORKER and (not Settings.FLASK_DEBUG or os.environ.get("WERKZEUG_RUN_MAIN") == "true"):
+        from worker import start_worker_process
+        start_worker_process()
+
     application.run(host=Settings.FLASK_HOST, port=Settings.FLASK_PORT, debug=Settings.FLASK_DEBUG)

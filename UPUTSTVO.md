@@ -229,6 +229,59 @@ Potrebna su dva prozora: običan i **Incognito**, npr. Marko (planinar) i Ana (a
 
 ---
 
+## H. Testiranje – Etapa 5 (uslovi na vrhu, keš, circuit breaker, nevreme)
+
+**Nove biblioteke:** u folderu `engine` jednom pokreni `py -3.9 -m pipenv install` (dodat je `requests` za poziv vremenskog API-ja).
+
+Posle pokretanja Engine-a, u njegovom terminalu treba da vidiš i liniju:
+`[worker pid=...] Pokrenut. Provera na svakih 1800 s.`
+To je **zaseban proces** koji proverava nevreme. Pokreće ga Engine sam, pa ne treba novi terminal.
+
+### H.1 Uslovi na vrhu
+1. Otvori stazu (npr. Midžor) → desno je kartica **⛰️ Uslovi na vrhu (2169 m)**: trenutna temperatura, vetar (i udari), padavine, vidljivost i prognoza za **naredna 3 dana**.
+   Podaci su za visinu vrha, ne za podnožje (Engine šalje i nadmorsku visinu).
+2. Na dnu kartice piše izvor podataka:
+   - **sveže sa Open-Meteo API-ja**: prvo otvaranje
+   - **iz Redis keša**: posle F5 (keš traje 30 min)
+3. Redis:
+   ```
+   docker exec -it drs_redis redis-cli KEYS "weather:*"
+   docker exec -it drs_redis redis-cli TTL weather:43.39:22.68
+   docker exec -it drs_redis redis-cli TTL weather:backup:43.39:22.68
+   ```
+   Ključ čine koordinate zaokružene na 2 decimale (staze sa istim vrhom dele zapis). Glavni keš ima TTL do 1800 s, a rezervna kopija do 21600 s (6 h).
+
+### H.2 Circuit breaker (za odbranu)
+1. Admin → **Admin panel** → tab **Vremenska prognoza**. Levo je stanje breaker-a: **ZATVOREN** (zeleno).
+2. Klikni **Simuliraj nedostupnost API-ja** (dugme postaje crveno), pa **Obriši svež keš prognoze**.
+3. U drugom prozoru (planinar) otvori stazu i pritisni **F5 pet puta**:
+   - kartica pokazuje žuto upozorenje „podaci možda nisu aktuelni“ i izvor **rezervna kopija**, a ostatak stranice radi normalno
+   - kod admina se broj grešaka penje 1/5, 2/5 … i posle 5 breaker postaje **OTVOREN** (crveno), sa odbrojavanjem 60 s
+4. Dok je OTVOREN, Engine uopšte ne zove API, nego odmah vraća rezervnu kopiju.
+5. Klikni **isključi** (simulaciju). Posle 60 s breaker postaje **POLUOTVOREN** (narandžasto). Sledeći F5 kod planinara je probni poziv: uspeva, pa breaker postaje **ZATVOREN**, a izvor opet **sveže sa API-ja**.
+6. Stanje breaker-a u Redis-u:
+   ```
+   docker exec -it drs_redis redis-cli GET cb:weather:failures
+   docker exec -it drs_redis redis-cli TTL cb:weather:open
+   ```
+
+### H.3 Upozorenje o nevremenu (worker)
+Worker na svakih 30 min proverava staze koje neko **prati**. Pragovi su u `engine/.env` i isti su za sve staze (vetar iznad 60 km/h, obilne padavine, grmljavina).
+
+Pošto pravo nevreme verovatno neće biti najavljeno baš u trenutku testiranja, za demonstraciju privremeno spusti prag vetra:
+1. U `engine/.env` promeni `STORM_WIND_KMH=60` u `STORM_WIND_KMH=5`, sačuvaj i restartuj Engine (Ctrl + C, pa ponovo pokreni).
+2. Planinar (Incognito) otvori Midžor i klikne **🔔 Prati stazu**.
+3. Admin → Vremenska prognoza → **⛈️ Pokreni proveru odmah** (provera se pokreće u zasebnom procesu, pa ne moraš da čekaš 30 min).
+4. Planinaru za nekoliko sekundi, bez osvežavanja, stiže crveno upozorenje „Upozorenje o nevremenu: … jak vetar (vetar do XX km/h)“, a zvonce dobija broj.
+5. Ponovo klikni **Pokreni proveru odmah** → **novo upozorenje NE stiže**, jer se isto upozorenje šalje samo jednom:
+   ```
+   docker exec -it drs_redis redis-cli KEYS "storm:sent:*"
+   ```
+6. Upozorenje je sačuvano i u bazi: planinar koji nije bio prijavljen vidi ga u zvoncu pri sledećoj prijavi.
+7. **Vrati `STORM_WIND_KMH=60`** u `.env` i restartuj Engine.
+
+---
+
 ## Česti problemi
 
 | Problem | Rešenje |

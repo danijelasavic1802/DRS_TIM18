@@ -8,7 +8,7 @@ from config import db
 from model import Favorite, Rating, Trail
 from model.enums import Role
 from schemas.trail import RatingSchema, TrailSchema
-from services import cache_service, image_service, trail_service
+from services import cache_service, image_service, trail_service, weather_service
 from settings import Settings
 from utils.decorators import role_required
 
@@ -136,6 +136,8 @@ def update_trail(trail_id):
     if error:
         return error
     data = TrailSchema().load(request.form.to_dict())
+    old_coords = weather_service.coord_key(trail.peak_latitude, trail.peak_longitude)
+    old_lat, old_lon = trail.peak_latitude, trail.peak_longitude
 
     old_image = None
     image_file = request.files.get("image")
@@ -146,6 +148,10 @@ def update_trail(trail_id):
     trail_service.apply_data(trail, data)
     db.session.commit()
     image_service.delete_image(old_image)
+
+    # Izuzetak od isticanja po TTL-u: promenjene koordinate vrha -> stari kes prognoze vise ne vazi
+    if weather_service.coord_key(trail.peak_latitude, trail.peak_longitude) != old_coords:
+        weather_service.invalidate_coordinates(old_lat, old_lon)
 
     cache_service.invalidate_trail_lists()
     return jsonify({"message": "Staza je izmenjena.", "trail": trail_service.detail(trail.id, current_user)}), 200

@@ -7,6 +7,7 @@ import FormField from '../components/FormField';
 import HikeLogsSection from '../components/HikeLogsSection';
 import ImagePicker from '../components/ImagePicker';
 import StarRating from '../components/StarRating';
+import WeatherCard from '../components/WeatherCard';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
@@ -268,9 +269,7 @@ export default function TrailDetailPage() {
             </div>
           </section>
 
-          <section className="card side-card muted small">
-            Vremenski uslovi na vrhu dolaze u sledećoj etapi.
-          </section>
+          <WeatherCard trailId={trail.id} peakHeight={trail.highest_point_m} />
         </aside>
       </div>
     </div>

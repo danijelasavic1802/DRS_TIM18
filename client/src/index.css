@@ -358,3 +358,43 @@ textarea { font-family: inherit; }
 .top-authors__place { font-weight: 700; color: var(--stone-500); width: 1.4rem; }
 .top-authors__name { font-weight: 700; min-width: 160px; }
 .stat a { color: var(--green-700); }
+
+/* ---------- Etapa 5 ---------- */
+/* ispravka: zvezdice u karticama sa brojevima */
+.stat .stars span { display: inline; font-size: inherit; color: inherit; font-weight: normal; }
+.stat .stars .star__empty { color: #d9d5c7; }
+.stat .stars .star__full { color: #f2a516; position: absolute; }
+.stat .stars { margin-right: 0.3rem; vertical-align: middle; }
+
+.weather__title { margin: 0 !important; }
+.weather__now { display: flex; align-items: center; gap: 0.8rem; }
+.weather__icon { font-size: 2.6rem; }
+.weather__temp { font-size: 2rem; font-weight: 700; color: var(--green-900); line-height: 1; }
+.weather__facts { display: grid; grid-template-columns: 1fr; gap: 0.35rem; margin: 0.3rem 0; }
+.weather__facts > div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--stone-200); padding-bottom: 0.3rem; }
+.weather__facts dt { color: var(--stone-500); font-size: 0.88rem; }
+.weather__facts dd { margin: 0; font-weight: 600; font-size: 0.92rem; }
+.weather__subtitle { margin: 0.5rem 0 0.2rem; font-size: 0.95rem; }
+.weather__days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.weather__days li { display: grid; grid-template-columns: 1fr auto auto; gap: 0 0.5rem; align-items: center; font-size: 0.9rem; }
+.weather__days li .muted { grid-column: 1 / -1; }
+.weather__day { text-transform: capitalize; }
+.weather__source { font-size: 0.75rem; border-radius: 6px; padding: 0.3rem 0.5rem; margin-top: 0.4rem; }
+.weather__source--api { background: var(--success-bg); color: var(--success); }
+.weather__source--cache { background: #e3f1ff; color: #1d5fa8; }
+.weather__source--backup { background: var(--warning-bg); color: var(--warning); }
+.weather .alert { margin-bottom: 0.3rem; }
+
+.weather-admin { display: grid; grid-template-columns: 340px 1fr; gap: 1rem; align-items: start; }
+@media (max-width: 900px) { .weather-admin { grid-template-columns: 1fr; } }
+.stats--compact { grid-template-columns: repeat(2, 1fr); margin: 0; }
+.stats--compact .stat { box-shadow: none; border: 1px solid var(--stone-200); }
+.breaker { border-radius: var(--radius); padding: 1rem 1.2rem; border: 2px solid; display: flex; flex-direction: column; gap: 0.3rem; }
+.breaker__state { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.03em; }
+.breaker__facts { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.9rem; margin-top: 0.3rem; }
+.breaker--closed { border-color: #2f9e57; background: #eef8f1; }
+.breaker--closed .breaker__state { color: #1e6b33; }
+.breaker--open { border-color: #c0392b; background: #fdecea; }
+.breaker--open .breaker__state { color: #b3261e; }
+.breaker--half { border-color: #d68b00; background: #fff4dc; }
+.breaker--half .breaker__state { color: #8a5a00; }

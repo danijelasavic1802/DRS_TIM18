@@ -68,6 +68,22 @@ class Settings:
     TOP_AUTHORS_TTL = _int_env("TOP_AUTHORS_TTL", 600)
     TOP_AUTHORS_LIMIT = _int_env("TOP_AUTHORS_LIMIT", 5)
 
+    # Vremenska prognoza (Open-Meteo, bez API kljuca)
+    WEATHER_API_URL = os.getenv("WEATHER_API_URL", "https://api.open-meteo.com/v1/forecast")
+    WEATHER_TIMEOUT_SECONDS = float(os.getenv("WEATHER_TIMEOUT_SECONDS", "5"))
+    WEATHER_CACHE_TTL = _int_env("WEATHER_CACHE_TTL", 1800)          # 30 min
+    WEATHER_BACKUP_TTL = _int_env("WEATHER_BACKUP_TTL", 21600)       # 6 h
+    # Circuit breaker
+    BREAKER_FAILURE_THRESHOLD = _int_env("BREAKER_FAILURE_THRESHOLD", 5)
+    BREAKER_OPEN_SECONDS = _int_env("BREAKER_OPEN_SECONDS", 60)
+    # Upozorenja o nevremenu (pragovi su isti za sve staze)
+    STORM_CHECK_INTERVAL = _int_env("STORM_CHECK_INTERVAL", 1800)    # 30 min
+    STORM_WIND_KMH = float(os.getenv("STORM_WIND_KMH", "60"))
+    STORM_PRECIP_MM_24H = float(os.getenv("STORM_PRECIP_MM_24H", "30"))
+    STORM_PRECIP_MM_HOUR = float(os.getenv("STORM_PRECIP_MM_HOUR", "8"))
+    STORM_DEDUP_TTL = _int_env("STORM_DEDUP_TTL", 86400)             # isto upozorenje najvise jednom u 24 h
+    START_WEATHER_WORKER = os.getenv("START_WEATHER_WORKER", "1") == "1"
+
     # Flask server
     FLASK_HOST = os.getenv("FLASK_HOST", "0.0.0.0")
     FLASK_PORT = _int_env("FLASK_PORT", 5000)

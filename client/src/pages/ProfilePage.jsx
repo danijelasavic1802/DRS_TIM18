@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { parseApiError } from '../api/http';
 import { roleRequestApi, userApi } from '../api/userApi';
 import Avatar from '../components/Avatar';
@@ -79,6 +80,7 @@ function ImageSection() {
           {user.profile_image && (
             <button type="button" className="btn btn--small btn--outline" disabled={busy} onClick={handleRemove}>Ukloni sliku</button>
           )}
+          <Link to={`/authors/${user.id}`} className="btn btn--small btn--outline">👤 Moj javni profil</Link>
         </div>
         {error && <span className="field__error">{error}</span>}
       </div>
