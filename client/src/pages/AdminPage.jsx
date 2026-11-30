@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { parseApiError } from '../api/http';
 import { adminApi } from '../api/userApi';
 import Avatar from '../components/Avatar';
+import ReportsAdminTab from '../components/ReportsAdminTab';
 import WeatherAdminTab from '../components/WeatherAdminTab';
 import { useAuth } from '../context/AuthContext';
 import { useRealtime, useRealtimeEvent } from '../context/RealtimeContext';
@@ -241,10 +242,12 @@ export default function AdminPage() {
       </div>
 
       {stats && (
-        <div className="stats">
+        <div className="stats stats--six">
           <div className="stat"><span>{stats.users_total}</span>ukupno korisnika</div>
           <div className="stat"><span>{stats.planinari}</span>planinara</div>
           <div className="stat"><span>{stats.autori}</span>autora</div>
+          <div className="stat"><span>{stats.trails_total}</span>staza</div>
+          <div className="stat"><span>{stats.hikes_total}</span>prelazaka</div>
           <div className="stat stat--accent"><span>{stats.pending_requests}</span>zahteva na čekanju</div>
         </div>
       )}
@@ -253,12 +256,14 @@ export default function AdminPage() {
         <button type="button" className={tab === 'requests' ? 'active' : ''} onClick={() => setTab('requests')}>Zahtevi za ulogu autora</button>
         <button type="button" className={tab === 'users' ? 'active' : ''} onClick={() => setTab('users')}>Korisnici</button>
         <button type="button" className={tab === 'weather' ? 'active' : ''} onClick={() => setTab('weather')}>Vremenska prognoza</button>
+        <button type="button" className={tab === 'reports' ? 'active' : ''} onClick={() => setTab('reports')}>Izveštaji (PDF)</button>
       </div>
 
       <section className="card">
         {tab === 'requests' && <RoleRequestsTab onChange={loadStats} />}
         {tab === 'users' && <UsersTab onChange={loadStats} />}
         {tab === 'weather' && <WeatherAdminTab />}
+        {tab === 'reports' && <ReportsAdminTab />}
       </section>
     </div>
   );

@@ -17,6 +17,7 @@ python-dotenv = "~=1.0"
 colorama = "*"
 flask-sock = "~=0.7"
 requests = "~=2.32"
+reportlab = "~=4.2"
 
 [dev-packages]
 

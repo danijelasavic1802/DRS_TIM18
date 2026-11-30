@@ -19,6 +19,7 @@ from routes.authors import bp as authors_bp
 from routes.comments import bp as comments_bp
 from routes.hike_logs import bp as hike_logs_bp
 from routes.notifications import bp as notifications_bp
+from routes.reports import bp as reports_bp
 from routes.role_requests import bp as role_requests_bp
 from routes.trails import bp as trails_bp
 from routes.uploads import bp as uploads_bp
@@ -59,7 +60,7 @@ def create_app(settings=Settings, start_background=True):
 
     sock.init_app(app)
     for blueprint in (auth_bp, users_bp, role_requests_bp, admin_bp, uploads_bp, trails_bp, comments_bp,
-                      hike_logs_bp, notifications_bp, authors_bp, weather_bp):
+                      hike_logs_bp, notifications_bp, authors_bp, weather_bp, reports_bp):
         app.register_blueprint(blueprint)
     os.makedirs(settings.UPLOAD_FOLDER, exist_ok=True)
 

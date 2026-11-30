@@ -282,6 +282,31 @@ Pošto pravo nevreme verovatno neće biti najavljeno baš u trenutku testiranja,
 
 ---
 
+## I. Testiranje – Etapa 6 (statistika i PDF izveštaj)
+
+**Nove biblioteke:** u folderu `engine` jednom pokreni `py -3.9 -m pipenv install` (dodat je `reportlab` za PDF).
+
+### Brza zamena fajlova (preporučeno)
+Ugasi Engine i Client, pa iz foldera `DRS_TIM18` pokreni (sa tačnim imenom zipa):
+```
+tar -xf "%USERPROFILE%\Downloads\DRS_TIM18_etapa1-6.zip" -C "%USERPROFILE%\Desktop"
+```
+
+### I.1 Statistika
+Admin → **Admin panel**: na vrhu su kartice sa ukupnim brojem korisnika, planinara, autora, staza i prelazaka.
+
+### I.2 PDF izveštaj (zaseban proces)
+1. Admin panel → tab **Izveštaji (PDF)**: pregled podataka koji ulaze u izveštaj:
+   - top 5 autora po prosečnoj oceni (lista se čita iz Redis keša `cache:authors:top`)
+   - najposećeniji planinski masiv (masiv sa najviše zabeleženih prelazaka) i tabela po masivima
+   - ukupan broj zabeleženih prelazaka
+2. Klikni **📄 Generiši PDF izveštaj**. Stranica se ne blokira: u listi „Generisani izveštaji“ piše **U izradi...**
+3. Za sekund-dva stiže obaveštenje **„PDF izveštaj je spreman“** (WebSocket), a status prelazi u **Spreman**, uz broj procesa koji je napravio PDF.
+4. U terminalu Engine-a vidi se linija `[izvestaj pid=...] PDF je spreman: ...uploads\reports\....pdf`. `pid` se razlikuje od Engine-ovog, jer je PDF napravio **zaseban proces**.
+5. Klikni **⬇ Preuzmi PDF** → otvori fajl i proveri sadržaj (sa svim slovima č, ć, đ, š, ž).
+
+---
+
 ## Česti problemi
 
 | Problem | Rešenje |

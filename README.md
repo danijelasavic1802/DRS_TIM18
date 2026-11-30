@@ -27,6 +27,7 @@ DRS_TIM18/
 │   ├── schemas/              # validacija ulaznih podataka (marshmallow)
 │   ├── services/             # poslovna logika (Redis, imejl proces, real-time, slike...)
 │   ├── uploads/              # otpremljene slike (ne ide na GitHub)
+│   ├── assets/fonts/         # DejaVu font za PDF (srpska latinica)
 │   └── worker.py             # zaseban proces: periodična provera nevremena
 │   └── utils/                # dekoratori, obrada grešaka
 └── client/                   # React aplikacija (Client)
@@ -68,5 +69,5 @@ Početni administrator: `admin@planinari.rs` / `Admin1234`
 - [x] **Etapa 3** – planinarske staze (objavljivanje, izmena i brisanje samo od strane autora, deonice, oznake, slika, koordinate vrha), pretraga i filteri, ocene 1–5, omiljene, komentari sa slikom i imejlom autoru, Redis keš najpopularnijih staza sa TTL-om i invalidacijom
 - [x] **Etapa 4** – dnevnik prelazaka (dodavanje, izmena, brisanje, slika), lista prelazaka i rekordni prelazak, praćenje staze sa real-time obaveštenjima i listom obaveštenja (zvonce), profil autora (najviši osvojeni vrh, prosečna ocena), Redis keš top liste autora
 - [x] **Etapa 5** – uslovi na vrhu (Open-Meteo, poziva ga samo Engine), keš prognoze (30 min) + rezervna kopija (6 h), circuit breaker sa tri stanja u Redis-u, worker proces za upozorenja o nevremenu (real-time + lista obaveštenja, bez ponavljanja)
-- [ ] Etapa 6 – administratorski izveštaji (PDF)
+- [x] **Etapa 6** – statistika za administratora (korisnici, autori, planinari, staze, prelasci), PDF izveštaj (top 5 autora po prosečnoj oceni, najposećeniji masiv, ukupan broj prelazaka) generisan u zasebnom procesu, uz obaveštenje preko WebSocket-a
 - [ ] Etapa 7 – dokerizacija svih komponenti, više računara, test podaci

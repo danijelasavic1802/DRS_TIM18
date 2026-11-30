@@ -74,3 +74,21 @@ export const weatherApi = {
   simulateOutage: (enabled) => http.post('/admin/weather/simulate-outage', { enabled }).then((r) => r.data),
   clearCache: () => http.post('/admin/weather/clear-cache').then((r) => r.data),
 };
+
+export const reportApi = {
+  overview: () => http.get('/admin/reports/overview').then((r) => r.data),
+  list: () => http.get('/admin/reports').then((r) => r.data),
+  create: () => http.post('/admin/reports').then((r) => r.data),
+  download: async (id) => {
+    // PDF se preuzima sa JWT tokenom, pa ga snimamo preko privremenog linka
+    const response = await http.get(`/admin/reports/${id}/download`, { responseType: 'blob' });
+    const url = URL.createObjectURL(response.data);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `izvestaj_${id}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
+};

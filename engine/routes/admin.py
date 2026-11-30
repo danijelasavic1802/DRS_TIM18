@@ -6,7 +6,7 @@ from config import db
 from model import RoleRequest, RoleRequestSchema, User, UserBasicSchema
 from model.enums import NotificationType, Role, RoleRequestStatus, utc_now
 from schemas.role_request import RejectRequestSchema
-from services import cache_service, email_templates, image_service, notification_service, realtime
+from services import cache_service, email_templates, image_service, notification_service, realtime, stats_service
 from services.email_service import send_email_async
 from utils.decorators import role_required
 
@@ -131,10 +131,5 @@ def reject_request(request_id):
 @bp.route("/stats", methods=["GET"])
 @role_required(Role.ADMIN)
 def stats():
-    """Osnovni brojevi za administratorski panel (prosiruje se u etapi 6)."""
-    return jsonify({
-        "users_total": User.query.count(),
-        "planinari": User.query.filter_by(role=Role.PLANINAR).count(),
-        "autori": User.query.filter_by(role=Role.AUTOR).count(),
-        "pending_requests": RoleRequest.query.filter_by(status=RoleRequestStatus.NA_CEKANJU).count(),
-    }), 200
+    """Ukupan broj korisnika (autora i planinara), staza i prelazaka za administratorski panel."""
+    return jsonify(stats_service.platform_counts()), 200

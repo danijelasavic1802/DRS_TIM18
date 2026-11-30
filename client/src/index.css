@@ -398,3 +398,16 @@ textarea { font-family: inherit; }
 .breaker--open .breaker__state { color: #b3261e; }
 .breaker--half { border-color: #d68b00; background: #fff4dc; }
 .breaker--half .breaker__state { color: #8a5a00; }
+
+/* ---------- Etapa 6 ---------- */
+.stats--five { grid-template-columns: repeat(5, 1fr); margin-bottom: 1.2rem; }
+@media (max-width: 900px) { .stats--five { grid-template-columns: repeat(2, 1fr); } }
+.report-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.5rem; margin-bottom: 1rem; }
+@media (max-width: 900px) { .report-grid { grid-template-columns: 1fr; } }
+.report-grid h4 { margin: 0.3rem 0 0.6rem; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+.most-visited { font-size: 1.05rem; margin: 0 0 0.6rem; }
+.page-title h3 { margin: 0; }
+code { background: #f1efe8; padding: 0.1rem 0.4rem; border-radius: 5px; font-size: 0.85rem; }
+.stats--six { grid-template-columns: repeat(6, 1fr); }
+.stats--six .stat { padding: 0.9rem 1rem; }
+@media (max-width: 900px) { .stats--six { grid-template-columns: repeat(3, 1fr); } }
