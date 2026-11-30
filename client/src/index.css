@@ -1,0 +1,104 @@
+:root {
+  --green-900: #1f3d2b;
+  --green-700: #2f5d3f;
+  --green-500: #4a8a5c;
+  --green-100: #e6f0e8;
+  --stone-50: #f7f6f2;
+  --stone-200: #e3e0d6;
+  --stone-500: #8a8677;
+  --text: #22261f;
+  --danger: #b3261e;
+  --danger-bg: #fdecea;
+  --warning-bg: #fff4dc;
+  --warning: #8a5a00;
+  --success-bg: #e5f4e8;
+  --success: #1e6b33;
+  --radius: 10px;
+  --shadow: 0 6px 24px rgba(31, 61, 43, 0.08);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--text);
+  background: var(--stone-50);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+a { color: var(--green-700); }
+h1, h2 { color: var(--green-900); margin-top: 0; }
+
+/* Navigacija */
+.navbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.8rem 2rem; background: var(--green-900); color: #fff;
+}
+.navbar__brand { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.navbar__links { display: flex; align-items: center; gap: 1.1rem; }
+.navbar__links a { color: #dce9df; text-decoration: none; }
+.navbar__links a.active { color: #fff; font-weight: 600; }
+.navbar__user { display: flex; align-items: center; gap: 0.5rem; }
+
+/* Dugmad */
+.btn {
+  display: inline-block; border: none; border-radius: var(--radius); cursor: pointer;
+  background: var(--green-500); color: #fff !important; padding: 0.7rem 1.3rem;
+  font-size: 1rem; font-weight: 600; text-decoration: none; transition: background 0.15s;
+}
+.btn:hover { background: var(--green-700); }
+.btn:disabled { background: var(--stone-500); cursor: not-allowed; }
+.btn--block { width: 100%; margin-top: 0.6rem; }
+.btn--small { padding: 0.4rem 0.9rem; font-size: 0.9rem; }
+.btn--ghost { background: transparent; border: 1px solid #9fbfa8; padding: 0.4rem 0.9rem; font-size: 0.9rem; }
+.btn--ghost:hover { background: rgba(255, 255, 255, 0.1); }
+
+/* Kartice i raspored */
+.container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+.card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.8rem; margin-bottom: 1.5rem; }
+.center { text-align: center; }
+.muted { color: var(--stone-500); }
+.hint { color: var(--stone-500); font-size: 0.85rem; margin: -0.4rem 0 0.8rem; }
+.page-loading { padding: 3rem; text-align: center; color: var(--stone-500); }
+
+.hero {
+  background: linear-gradient(135deg, var(--green-700), var(--green-500));
+  color: #fff; border-radius: var(--radius); padding: 2rem; margin-bottom: 1.5rem;
+}
+.hero h1 { color: #fff; }
+
+/* Forme */
+.auth-page { display: flex; justify-content: center; padding: 2.5rem 1rem; }
+.auth-card { width: 100%; max-width: 420px; }
+.auth-card--wide { max-width: 640px; }
+.auth-card__footer { text-align: center; margin-bottom: 0; }
+
+.field { display: flex; flex-direction: column; margin-bottom: 0.9rem; }
+.field label { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
+.field input, .field select {
+  padding: 0.65rem 0.75rem; border: 1px solid var(--stone-200); border-radius: 8px;
+  font-size: 1rem; background: #fff; font-family: inherit;
+}
+.field input:focus, .field select:focus { outline: 2px solid var(--green-100); border-color: var(--green-500); }
+.field--error input, .field--error select { border-color: var(--danger); }
+.field__error { color: var(--danger); font-size: 0.82rem; margin-top: 0.25rem; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.grid-street { display: grid; grid-template-columns: 3fr 1fr; gap: 0 1rem; }
+@media (max-width: 600px) {
+  .grid-2, .grid-street { grid-template-columns: 1fr; }
+  .navbar { flex-direction: column; gap: 0.6rem; }
+}
+
+/* Poruke */
+.alert { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.95rem; }
+.alert--error { background: var(--danger-bg); color: var(--danger); }
+.alert--warning { background: var(--warning-bg); color: var(--warning); }
+.alert--success { background: var(--success-bg); color: var(--success); }
+
+/* Oznake uloga */
+.badge { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+.badge--planinar { background: #d9ecdf; color: var(--green-900); }
+.badge--autor { background: #ffe8c2; color: #7a4b00; }
+.badge--admin { background: #f6d6d3; color: #8c1d18; }
+
+/* Detalji profila */
+.details { display: grid; grid-template-columns: 160px 1fr; gap: 0.6rem 1rem; margin: 0; }
+.details dt { font-weight: 600; color: var(--stone-500); }
+.details dd { margin: 0; }

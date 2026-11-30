@@ -1,0 +1,70 @@
+# Platforma za razmenu planinarskih staza i uspona – DRS TIM 18
+
+Projekat iz predmeta **Distribuirani računarski sistemi 2026/2027**.
+
+## Arhitektura
+
+| Komponenta | Tehnologija | Folder |
+|---|---|---|
+| Client | React + Vite | `client/` |
+| Engine | Python 3.9, Flask, SQLAlchemy, JWT | `engine/` |
+| Database | MySQL 8 (Docker) | `docker-compose.yml` |
+| Keš | Redis 7 (Docker) | `docker-compose.yml` |
+| Test mejl server | Mailpit (Docker) | `docker-compose.yml` |
+
+## Struktura projekta
+
+```
+DRS_TIM18/
+├── docker-compose.yml        # MySQL, Redis, Mailpit
+├── engine/                   # Flask aplikacija (Engine)
+│   ├── app.py                # pokretanje i create_app()
+│   ├── config.py             # db, ma, jwt, redis_client (kao na vežbama)
+│   ├── settings.py           # podešavanja iz .env
+│   ├── Pipfile               # biblioteke (pipenv)
+│   ├── model/                # SQLAlchemy modeli (tabele)
+│   ├── routes/               # Blueprint-ovi sa REST rutama
+│   ├── schemas/              # validacija ulaznih podataka (marshmallow)
+│   ├── services/             # poslovna logika (Redis, seed...)
+│   └── utils/                # dekoratori, obrada grešaka
+└── client/                   # React aplikacija (Client)
+    └── src/
+        ├── api/              # pozivi ka Engine-u (axios)
+        ├── components/       # zajedničke komponente
+        ├── context/          # AuthContext (prijavljeni korisnik)
+        ├── pages/            # stranice
+        └── utils/            # validacija i konstante
+```
+
+## Brzo pokretanje (detaljno u `UPUTSTVO.md`)
+
+```bash
+# 1. baza, redis i mejl server
+docker compose up -d
+
+# 2. engine
+cd engine
+copy .env.example .env          # (Mac/Linux: cp .env.example .env)
+python -m pipenv install
+python -m pipenv run python app.py
+
+# 3. client (u novom terminalu)
+cd client
+copy .env.example .env
+npm install
+npm run dev
+```
+
+Klijent: http://localhost:5173 · Engine: http://localhost:5000/api/health · Mejlovi: http://localhost:8025
+
+Početni administrator: `admin@planinari.rs` / `Admin1234`
+
+## Status po etapama
+
+- [x] **Etapa 1** – struktura, modeli baze, registracija, JWT prijava, blokada nakon 3 neuspešna pokušaja (Redis), odjava (crna lista tokena u Redis-u), validacija na klijentu i serveru
+- [ ] Etapa 2 – korisnici i uloge, zahtevi za autora, imejl, WebSocket za administratora
+- [ ] Etapa 3 – staze, ocene, omiljene, komentari, keš popularnih staza
+- [ ] Etapa 4 – dnevnik prelazaka, praćenje staza, profil autora
+- [ ] Etapa 5 – uslovi na vrhu, keš prognoze, circuit breaker, upozorenja o nevremenu
+- [ ] Etapa 6 – administratorski izveštaji (PDF)
+- [ ] Etapa 7 – dokerizacija svih komponenti, više računara, test podaci
