@@ -29,6 +29,12 @@ export default function RealtimeListeners() {
     navigate('/login', { replace: true });
   });
 
+  // Novo obavestenje (npr. novi prelazak pracene staze, upozorenje o nevremenu)
+  useRealtimeEvent('notification', (n) => {
+    if (n.notification_type === 'ZAHTEV_ZA_ULOGU') return; // za to vec postoji poruka iznad
+    showToast({ title: n.title, message: n.message, kind: n.notification_type === 'NEVREME' ? 'error' : 'info', duration: 8000 });
+  });
+
   // Administrator: stigao je novi zahtev (prikazuje se na svakoj stranici)
   useRealtimeEvent('role_request_created', (data) => {
     if (user?.role !== 'ADMIN') return;

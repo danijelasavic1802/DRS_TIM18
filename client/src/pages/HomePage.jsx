@@ -1,16 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { trailApi } from '../api/trailApi';
+import { authorApi, trailApi } from '../api/trailApi';
+import Avatar from '../components/Avatar';
+import StarRating from '../components/StarRating';
 import { TrailGrid } from '../components/TrailCard';
 import { useAuth } from '../context/AuthContext';
 import { ROLE_LABELS } from '../utils/constants';
+import { formatNumber } from '../utils/format';
+
+function CacheBadge({ fromCache }) {
+  return (
+    <span className={`cache-badge ${fromCache ? 'cache-badge--hit' : ''}`}
+      title="Lista se čuva u Redis kešu i briše čim se promene ocene, staze ili omiljene.">
+      {fromCache ? '⚡ iz Redis keša' : '🗄️ iz baze (sada upisano u keš)'}
+    </span>
+  );
+}
 
 export default function HomePage() {
   const { user } = useAuth();
   const [popular, setPopular] = useState(null);
+  const [authors, setAuthors] = useState(null);
 
   useEffect(() => {
     trailApi.popular().then(setPopular).catch(() => setPopular({ items: [], from_cache: false }));
+    authorApi.top().then(setAuthors).catch(() => setAuthors({ items: [], from_cache: false }));
   }, []);
 
   return (
@@ -31,15 +45,34 @@ export default function HomePage() {
 
       <div className="page-title">
         <h2>Najpopularnije staze</h2>
-        {popular && (
-          <span className={`cache-badge ${popular.from_cache ? 'cache-badge--hit' : ''}`}
-            title="Lista najpopularnijih staza se čuva u Redis kešu i briše čim se promeni ocena, staza ili omiljene.">
-            {popular.from_cache ? '⚡ iz Redis keša' : '🗄️ iz baze (sada upisano u keš)'}
-          </span>
-        )}
+        {popular && <CacheBadge fromCache={popular.from_cache} />}
       </div>
       {!popular ? <div className="page-loading">Učitavanje...</div> : (
         <TrailGrid trails={popular.items} emptyText="Još nema objavljenih staza." />
+      )}
+
+      <div className="page-title">
+        <h2>Top autori</h2>
+        {authors && <CacheBadge fromCache={authors.from_cache} />}
+      </div>
+      {authors && (
+        <section className="card">
+          {!authors.items.length ? <p className="muted">Još nema ocenjenih staza.</p> : (
+            <ol className="top-authors">
+              {authors.items.map((a, i) => (
+                <li key={a.id}>
+                  <span className="top-authors__place">{i + 1}.</span>
+                  <Avatar user={a} size={40} />
+                  <Link to={`/authors/${a.id}`} className="top-authors__name">{a.first_name} {a.last_name}</Link>
+                  <StarRating value={a.avg_rating} size={16} />
+                  <span className="muted small">
+                    {formatNumber(a.avg_rating, 2)} ({a.rating_count} ocena) · {a.trail_count} staza
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
       )}
     </div>
   );

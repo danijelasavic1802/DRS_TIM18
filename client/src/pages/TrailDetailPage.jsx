@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { parseApiError } from '../api/http';
-import { trailApi } from '../api/trailApi';
+import { followApi, trailApi } from '../api/trailApi';
 import Avatar from '../components/Avatar';
 import FormField from '../components/FormField';
+import HikeLogsSection from '../components/HikeLogsSection';
 import ImagePicker from '../components/ImagePicker';
 import StarRating from '../components/StarRating';
 import { useAuth } from '../context/AuthContext';
@@ -144,6 +145,19 @@ export default function TrailDetailPage() {
     }
   };
 
+  const toggleFollow = async () => {
+    setBusy(true);
+    try {
+      const data = trail.is_following ? await followApi.unfollow(trail.id) : await followApi.follow(trail.id);
+      setTrail((t) => ({ ...t, is_following: data.is_following, follower_count: data.follower_count }));
+      showToast({ title: data.message, kind: 'success', duration: 3000 });
+    } catch (err) {
+      showToast({ title: parseApiError(err).message, kind: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleDelete = async () => {
     if (!window.confirm(`Da li sigurno želite da obrišete stazu „${trail.name}“?\nBrišu se i sve ocene, komentari i prelasci.`)) return;
     try {
@@ -209,6 +223,8 @@ export default function TrailDetailPage() {
             <p className="pre-line">{trail.equipment}</p>
           </section>
 
+          <HikeLogsSection trailId={trail.id} />
+
           <Comments trailId={trail.id}
             onCountChange={(d) => setTrail((t) => ({ ...t, comment_count: t.comment_count + d }))} />
         </div>
@@ -219,7 +235,7 @@ export default function TrailDetailPage() {
               <Avatar user={trail.author} size={48} />
               <div>
                 <div className="muted small">Autor staze</div>
-                <strong>{trail.author.first_name} {trail.author.last_name}</strong>
+                <Link to={`/authors/${trail.author.id}`}><strong>{trail.author.first_name} {trail.author.last_name}</strong></Link>
               </div>
             </div>
             <div className="muted small">Objavljeno {formatDateTime(trail.created_at)}</div>
@@ -242,10 +258,18 @@ export default function TrailDetailPage() {
               onClick={() => run(() => (trail.is_favorite ? trailApi.removeFavorite(trail.id) : trailApi.addFavorite(trail.id)))}>
               {trail.is_favorite ? '♥ U omiljenim – ukloni' : '♡ Dodaj u omiljene'}
             </button>
+
+            <button type="button" className={`btn btn--block ${trail.is_following ? 'btn--outline' : 'btn--follow'}`} disabled={busy}
+              onClick={toggleFollow}>
+              {trail.is_following ? '🔕 Prestani da pratiš' : '🔔 Prati stazu'}
+            </button>
+            <div className="muted small">
+              Pratilaca: {trail.follower_count}. Pratioci dobijaju obaveštenje kada neko zabeleži novi prelazak.
+            </div>
           </section>
 
           <section className="card side-card muted small">
-            Vremenski uslovi na vrhu, dnevnik prelazaka i praćenje staze dolaze u sledećim etapama.
+            Vremenski uslovi na vrhu dolaze u sledećoj etapi.
           </section>
         </aside>
       </div>

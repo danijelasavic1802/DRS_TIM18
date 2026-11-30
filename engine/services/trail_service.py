@@ -2,7 +2,7 @@
 from sqlalchemy import func, or_
 
 from config import db
-from model import Comment, Favorite, Rating, Trail, TrailStep, UserBasicSchema
+from model import Comment, Favorite, HikeLog, Rating, Trail, TrailFollow, TrailStep, UserBasicSchema
 
 SORTS = {"newest", "rating", "favorites"}
 
@@ -114,6 +114,9 @@ def detail(trail_id, user):
         "is_owner": trail.author_id == user.id,
         "my_rating": my_rating.value if my_rating else None,
         "is_favorite": Favorite.query.filter_by(trail_id=trail.id, user_id=user.id).first() is not None,
+        "is_following": TrailFollow.query.filter_by(trail_id=trail.id, user_id=user.id).first() is not None,
+        "follower_count": TrailFollow.query.filter_by(trail_id=trail.id).count(),
+        "log_count": HikeLog.query.filter_by(trail_id=trail.id).count(),
     })
     return data
 

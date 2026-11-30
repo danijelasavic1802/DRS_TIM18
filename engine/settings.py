@@ -65,6 +65,8 @@ class Settings:
     # Kes (TTL u sekundama)
     POPULAR_TRAILS_TTL = _int_env("POPULAR_TRAILS_TTL", 600)
     POPULAR_TRAILS_LIMIT = _int_env("POPULAR_TRAILS_LIMIT", 6)
+    TOP_AUTHORS_TTL = _int_env("TOP_AUTHORS_TTL", 600)
+    TOP_AUTHORS_LIMIT = _int_env("TOP_AUTHORS_LIMIT", 5)
 
     # Flask server
     FLASK_HOST = os.getenv("FLASK_HOST", "0.0.0.0")

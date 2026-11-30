@@ -65,7 +65,7 @@ Početni administrator: `admin@planinari.rs` / `Admin1234`
 - [x] **Etapa 1** – struktura, modeli baze, registracija, JWT prijava, blokada nakon 3 neuspešna pokušaja (Redis), odjava (crna lista tokena u Redis-u), validacija na klijentu i serveru
 - [x] **Etapa 2** – izmena profila i profilna slika, promena lozinke, zahtev za ulogu autora, administratorski panel (korisnici, odobravanje/odbijanje uz razlog), imejl obaveštenja iz zasebnog procesa, real-time događaji preko WebSocket-a (Redis pub/sub)
 - [x] **Etapa 3** – planinarske staze (objavljivanje, izmena i brisanje samo od strane autora, deonice, oznake, slika, koordinate vrha), pretraga i filteri, ocene 1–5, omiljene, komentari sa slikom i imejlom autoru, Redis keš najpopularnijih staza sa TTL-om i invalidacijom
-- [ ] Etapa 4 – dnevnik prelazaka, praćenje staza, profil autora
+- [x] **Etapa 4** – dnevnik prelazaka (dodavanje, izmena, brisanje, slika), lista prelazaka i rekordni prelazak, praćenje staze sa real-time obaveštenjima i listom obaveštenja (zvonce), profil autora (najviši osvojeni vrh, prosečna ocena), Redis keš top liste autora
 - [ ] Etapa 5 – uslovi na vrhu, keš prognoze, circuit breaker, upozorenja o nevremenu
 - [ ] Etapa 6 – administratorski izveštaji (PDF)
 - [ ] Etapa 7 – dokerizacija svih komponenti, više računara, test podaci

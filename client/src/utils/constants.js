@@ -60,3 +60,11 @@ export const MOUNTAIN_SUGGESTIONS = [
 ];
 
 export const labelOf = (list, value) => list.find((x) => x.value === value)?.label || value;
+
+export const WEATHER = [
+  { value: 'SUNCANO', label: 'Sunčano', icon: '☀️' },
+  { value: 'OBLACNO', label: 'Oblačno', icon: '☁️' },
+  { value: 'KISA', label: 'Kiša', icon: '🌧️' },
+  { value: 'SNEG', label: 'Sneg', icon: '❄️' },
+  { value: 'MAGLA', label: 'Magla', icon: '🌫️' },
+];

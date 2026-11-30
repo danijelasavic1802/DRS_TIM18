@@ -154,3 +154,22 @@ export function validateComment(form) {
   };
   return Object.fromEntries(Object.entries(errors).filter(([, msg]) => msg));
 }
+
+export function validateHikeLog(form) {
+  const hours = Number(form.hours || 0);
+  const minutes = Number(form.minutes || 0);
+  const total = hours * 60 + minutes;
+  const today = new Date().toISOString().slice(0, 10);
+  const errors = {
+    hike_date: !form.hike_date ? 'Polje je obavezno.'
+      : form.hike_date > today ? 'Datum prelaska ne može biti u budućnosti.'
+        : form.hike_date < '1950-01-01' ? 'Unesite ispravan datum prelaska.' : null,
+    duration_min: (form.hours === '' && form.minutes === '') ? 'Polje je obavezno.'
+      : (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 0 || minutes < 0 || minutes > 59)
+        ? 'Unesite cele sate i minute (0–59).'
+        : total < 1 || total > 14 * 24 * 60 ? 'Vreme mora biti između 1 minuta i 14 dana.' : null,
+    distance_km: checkNumber(form.distance_km, 0.1, 500),
+    weather: form.weather ? null : 'Izaberite vremenske uslove.',
+  };
+  return Object.fromEntries(Object.entries(errors).filter(([, msg]) => msg));
+}

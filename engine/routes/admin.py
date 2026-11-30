@@ -3,10 +3,10 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import current_user
 
 from config import db
-from model import Notification, RoleRequest, RoleRequestSchema, User, UserBasicSchema
+from model import RoleRequest, RoleRequestSchema, User, UserBasicSchema
 from model.enums import NotificationType, Role, RoleRequestStatus, utc_now
 from schemas.role_request import RejectRequestSchema
-from services import cache_service, email_templates, image_service, realtime
+from services import cache_service, email_templates, image_service, notification_service, realtime
 from services.email_service import send_email_async
 from utils.decorators import role_required
 
@@ -72,11 +72,9 @@ def _get_pending_request(request_id):
 
 def _notify_decision(role_request, title, message, email):
     user = role_request.user
-    db.session.add(Notification(
-        user_id=user.id, notification_type=NotificationType.ZAHTEV_ZA_ULOGU,
-        title=title, message=message,
-    ))
     db.session.commit()
+    # Obavestenje u listi obavestenja (zvonce) + real-time
+    notification_service.notify([user.id], NotificationType.ZAHTEV_ZA_ULOGU, title, message)
 
     data = RoleRequestSchema().dump(role_request)
     # Mejl se salje u zasebnom procesu - HTTP odgovor ne ceka slanje

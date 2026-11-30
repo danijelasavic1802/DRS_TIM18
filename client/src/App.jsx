@@ -3,8 +3,10 @@ import Navbar from './components/Navbar';
 import { GuestRoute, ProtectedRoute } from './components/ProtectedRoute';
 import RealtimeListeners from './components/RealtimeListeners';
 import AdminPage from './pages/AdminPage';
+import AuthorPage from './pages/AuthorPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
+import MyLogsPage from './pages/MyLogsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
@@ -30,6 +32,8 @@ export default function App() {
             <Route path="/trails" element={<TrailsPage />} />
             <Route path="/trails/:id" element={<TrailDetailPage />} />
             <Route path="/favorites" element={<TrailCollectionPage kind="favorites" />} />
+            <Route path="/my-logs" element={<MyLogsPage />} />
+            <Route path="/authors/:id" element={<AuthorPage />} />
           </Route>
           <Route element={<ProtectedRoute roles={['AUTOR']} />}>
             <Route path="/trails/new" element={<TrailFormPage />} />

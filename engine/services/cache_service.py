@@ -3,6 +3,7 @@ Kes u Redis-u.
 
 Kljucevi i strategija:
   cache:trails:popular   - lista najpopularnijih staza (TTL POPULAR_TRAILS_TTL, podrazumevano 10 min)
+  cache:authors:top      - top lista autora po prosecnoj oceni (TTL TOP_AUTHORS_TTL, podrazumevano 10 min)
 
 Invalidacija: kljuc se BRISE cim se promene podaci od kojih lista zavisi
 (nova/izmenjena/obrisana staza, nova ocena, promena omiljenih, brisanje korisnika).
@@ -17,6 +18,7 @@ from redis.exceptions import RedisError
 from config import redis_client
 
 POPULAR_TRAILS_KEY = "cache:trails:popular"
+TOP_AUTHORS_KEY = "cache:authors:top"
 
 
 def get_json(key):
@@ -42,5 +44,8 @@ def delete(*keys):
 
 
 def invalidate_trail_lists():
-    """Poziva se posle svake promene koja utice na popularnost staza."""
-    delete(POPULAR_TRAILS_KEY)
+    """
+    Poziva se posle svake promene koja utice na popularnost staza i ocene autora
+    (nova/izmenjena/obrisana staza, ocena, omiljene, brisanje korisnika).
+    """
+    delete(POPULAR_TRAILS_KEY, TOP_AUTHORS_KEY)

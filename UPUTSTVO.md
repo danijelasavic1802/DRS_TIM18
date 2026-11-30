@@ -188,6 +188,47 @@ Ako se u dva **obična** prozora istog browsera prijaviš kao dva različita kor
 
 ---
 
+## G. Testiranje – Etapa 4 (dnevnik prelazaka, praćenje, obaveštenja, profil autora)
+
+**Nove biblioteke:** nema.
+
+Potrebna su dva prozora: običan i **Incognito**, npr. Marko (planinar) i Ana (autorka staze).
+
+### G.1 Praćenje staze i real-time obaveštenje
+1. **Marko** (Incognito) otvori stazu Midžor → u desnoj kartici klikne **🔔 Prati stazu**. Ispod piše „Pratilaca: 1“.
+2. **Ana** (običan prozor) otvori istu stazu → u delu **Prelasci staze** klikne **+ Zabeleži prelazak**.
+   - Prvo klikne **Zabeleži prelazak** sa praznim poljima → greške.
+   - Zatim unese datum, vreme (npr. `5` h `10` min), distancu `12.4`, vremenske uslove *Sunčano* i, po želji, sliku → **Zabeleži prelazak**.
+3. Kod **Marka**, bez osvežavanja:
+   - dole desno izlazi obaveštenje „Novi prelazak: … Ana … je prešla stazu za 5 h 10 min. Novi rekord staze!“
+   - na **zvoncu 🔔** gore u meniju pojavljuje se crveni broj
+   - lista **Prelasci staze** sama se osvežava i prikazuje Anin prelazak sa oznakom 🏆
+4. Marko klikne na zvonce → lista obaveštenja → klik na obaveštenje ga vodi na stazu i označava ga kao pročitano.
+5. Obaveštenja se **čuvaju u bazi**: Marko se odjavi, Ana zabeleži još jedan prelazak, Marko se ponovo prijavi → obaveštenje ga čeka u zvoncu.
+
+### G.2 Rekord i dnevnik
+1. Marko zabeleži **brži** prelazak (npr. `4` h `50` min) → žuta traka 🏆 „Rekordni (najbrži) prelazak“ sada pokazuje njega.
+2. U meniju **Dnevnik** → svi Markovi prelasci, sa ukupnim brojem kilometara i vremena.
+   - **Izmeni** → promeni vreme ili sliku → **Sačuvaj izmene**
+   - **Obriši** → zapis nestaje, a rekord se ponovo računa
+3. Kod tuđih prelazaka nema dugmadi Izmeni ni Obriši.
+4. **🔕 Prestani da pratiš** → nova obaveštenja za tu stazu više ne stižu.
+
+### G.3 Profil autora
+1. Na stranici staze klikni ime autora (pod „Autor staze“) → profil autora:
+   - datum pridruživanja platformi, broj objavljenih staza, prosečna ocena svih njegovih staza
+   - **najviši osvojeni vrh** = najveća nadmorska visina među stazama koje je **on** zabeležio u dnevniku
+   - lista svih staza koje je objavio
+
+### G.4 Keš top liste autora (Redis)
+1. Na **Početnoj**, ispod popularnih staza, nalazi se lista **Top autori** sa oznakom „iz baze“, odnosno posle F5 „iz Redis keša“.
+2. ```
+   docker exec -it drs_redis redis-cli TTL cache:authors:top
+   ```
+3. Nova ocena bilo koje staze briše i ovaj keš (`TTL` vraća `-2`), pa se lista ponovo računa iz baze.
+
+---
+
 ## Česti problemi
 
 | Problem | Rešenje |

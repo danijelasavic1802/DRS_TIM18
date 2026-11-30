@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useRealtime } from '../context/RealtimeContext';
 import { ROLE_LABELS } from '../utils/constants';
 import Avatar from './Avatar';
+import NotificationBell from './NotificationBell';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -23,8 +24,10 @@ export default function Navbar() {
             <NavLink to="/" end>Početna</NavLink>
             <NavLink to="/trails">Staze</NavLink>
             <NavLink to="/favorites">Omiljene</NavLink>
+            <NavLink to="/my-logs">Dnevnik</NavLink>
             {user.role === 'AUTOR' && <NavLink to="/my-trails">Moje staze</NavLink>}
             {user.role === 'ADMIN' && <NavLink to="/admin">Admin panel</NavLink>}
+            <NotificationBell />
             <NavLink to="/profile" className="navbar__user" title="Moj profil">
               <span className="avatar-wrap">
                 <Avatar user={user} size={30} />

@@ -34,3 +34,35 @@ export const trailApi = {
   },
   deleteComment: (id, commentId) => http.delete(`/trails/${id}/comments/${commentId}`).then((r) => r.data),
 };
+
+function logForm(data, imageFile, removeImage) {
+  const form = new FormData();
+  Object.entries(data).forEach(([k, v]) => form.append(k, v));
+  if (imageFile) form.append('image', imageFile);
+  if (removeImage) form.append('remove_image', 'true');
+  return form;
+}
+
+export const logApi = {
+  forTrail: (trailId) => http.get(`/trails/${trailId}/logs`).then((r) => r.data),
+  create: (trailId, data, imageFile) => http.post(`/trails/${trailId}/logs`, logForm(data, imageFile)).then((r) => r.data),
+  update: (id, data, imageFile, removeImage) => http.put(`/logs/${id}`, logForm(data, imageFile, removeImage)).then((r) => r.data),
+  remove: (id) => http.delete(`/logs/${id}`).then((r) => r.data),
+  mine: () => http.get('/logs/my').then((r) => r.data),
+};
+
+export const followApi = {
+  follow: (trailId) => http.post(`/trails/${trailId}/follow`).then((r) => r.data),
+  unfollow: (trailId) => http.delete(`/trails/${trailId}/follow`).then((r) => r.data),
+};
+
+export const notificationApi = {
+  list: () => http.get('/notifications').then((r) => r.data),
+  read: (id) => http.post(`/notifications/${id}/read`).then((r) => r.data),
+  readAll: () => http.post('/notifications/read-all').then((r) => r.data),
+};
+
+export const authorApi = {
+  get: (id) => http.get(`/authors/${id}`).then((r) => r.data),
+  top: () => http.get('/authors/top').then((r) => r.data),
+};
